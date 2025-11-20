@@ -11,7 +11,14 @@ class Board
     'f' => {'1' => '♗', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♝'},
     'g' => {'1' => '♘', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♞'},
     'h' => {'1' => '♖', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♜'},
-  }
+    }
+    @messages = { enter_move_message: 'What move do you want to make?
+      Enter the coordinates of the piece you want to move and the square you want to move it to in the: a2, a4 format.'}
+  end
+
+  def get_move
+    puts @messages[:enter_move_message]
+    gets.chomp.split(' ')
   end
   
   def print_board
