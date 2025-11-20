@@ -20,6 +20,10 @@ class Board
     puts @messages[:enter_move_message]
     gets.chomp.split(' ')
   end
+
+  def execute_move(move, player)
+    
+  end
   
   def print_board
     print_top
