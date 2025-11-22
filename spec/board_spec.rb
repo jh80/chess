@@ -37,4 +37,179 @@ describe Board do
       end
     end
   end
+
+  describe '#execute_move' do
+    context 'when move is on board and in format' do
+      subject(:board_exec_form) {described_class.new}
+      let(:player) {instance_double(Player, color: 'white')}
+      let(:pawn) {instance_double(Pawn, icon: '♙', location: 'a2', color: 'white')}
+      let(:move) {['a2', 'a4']}
+      before do
+        board_exec_form.instance_variable_set(:@squares, { 
+          'a' => {'1' => ' ', '2' => pawn , '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+        allow(pawn).to receive(:location=)
+      end
+      it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
+        move_to_col = move[1][0]
+        move_to_row = move[1][1]
+        expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn)
+      end
+      it 'makes the move-from square blank' do 
+        move_from_col = move[0][0]
+        move_from_row = move[0][1]
+        expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_from_col][move_from_row] }.from(pawn).to(' ')
+      end
+      it 'sends message to change the location varilable of the piece moved' do
+        expect(pawn).to receive(:location=).with('a4')
+        board_exec_form.execute_move(move, player)
+      end
+
+      it 'returns true' do
+        expect(board_exec_form.execute_move(move, player)).to eql(true)
+      end
+    end
+    context 'when move-from has the other player\'s piece there' do
+      subject(:board_exec_color) {described_class.new}
+      let(:player) {instance_double(Player, color: 'white')}
+      let(:pawn) {instance_double(Pawn, icon: '♟', location: 'd2', color: 'black')}
+      let(:move) {['d2', 'd3']}
+      before do
+        board_exec_color.instance_variable_set(:@squares, { 
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => pawn, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+          allow(pawn).to receive(:location=)
+      end
+      it 'does not change the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
+        move_to_col = move[1][0]
+        move_to_row = move[1][1]
+        expect { board_exec_color.execute_move(move, player) }.not_to change { board_exec_color.squares[move_to_col][move_to_row] }
+      end
+      it 'does not change the move-from square' do 
+        move_from_col = move[0][0]
+        move_from_row = move[0][1]
+        expect {board_exec_color.execute_move(move, player)}.not_to change { board_exec_color.squares[move_from_col][move_from_row] }
+      end
+      it 'does not send a message to change the location varilable of the piece moved' do
+        expect(pawn).not_to receive(:location=).with('d3')
+        board_exec_color.execute_move(move, player)       
+      end
+      it 'returns false' do
+        expect(board_exec_color.execute_move(move, player)).to eql(false)
+      end
+    end
+    context 'when move is invalid in some way' do
+      subject(:board_exec_nob) {described_class.new}
+      let(:player) {instance_double(Player, color: 'white')}
+      let(:pawn) {instance_double(Pawn, icon: '♙', location: 'e4', color: 'white')}
+      before do
+        board_exec_nob.instance_variable_set(:@squares, { 
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => pawn, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+        allow(pawn).to receive(:location=)
+      end
+      context 'when move-to sq is not on board' do
+        let(:move) {['e4', 'd9']}
+        it 'does not change move-from sq' do
+          move_from = move[0]
+          expect { board_exec_nob.execute_move(move, player) }.not_to change { board_exec_nob.squares[move_from[0]][move_from[1]] }
+        end
+        it 'does not change move-from piece location' do # CHANGE TO DOES NOT SEND CHANGE?
+          move_from = move[0]
+          expect { board_exec_nob.execute_move(move, player) }.not_to change { board_exec_nob.squares[move_from[0]][move_from[1]].location }
+        end
+        it 'returns false' do
+          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+        end
+      end
+      context 'when move-from is not on board' do
+        let(:move) {['j4', 'a2']}
+        it 'does not change move-to sq' do
+          move_to = move[1]
+          expect { board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_to[0]][move_to[1]]}
+        end
+        it 'does not send message to change a location of a piece <--ACTUALLY JUST A PAWN' do
+          expect(pawn).not_to receive(:location=)
+          board_exec_nob.execute_move(move, player)
+        end
+        it 'returns false' do
+          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+        end
+      end
+      context 'when move-to sq is too many figures' do
+        let(:move) {['e4', 'e55']}
+        it 'does not change move-to' do
+          move_to = move[1]
+          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_to[0]][move_to[1]]}
+        end
+        it 'does not change move-from' do
+          move_from = move[0]
+          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_from[0]][move_from[1]]}
+        end
+        it 'does not send message to piece in move-to to update location' do
+          expect(pawn).not_to receive(:location=)
+          board_exec_nob.execute_move(move, player)
+        end
+        it 'returns false' do
+          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+        end
+      end
+      context 'when move-from sq is too many figures' do
+        let(:move) {['e46', 'e5']}
+        it 'does not change move-to' do
+          move_to = move[1]
+          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_to[0]][move_to[1]]}
+        end
+        it 'does not change move-from' do
+          move_from = move[0]
+          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_from[0]][move_from[1]]}
+        end
+        it 'does not send message to piece in move-to to update location' do
+          expect(pawn).not_to receive(:location=)
+          board_exec_nob.execute_move(move, player)
+        end
+        it 'returns false' do
+          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+        end        
+      end
+      context 'when move is too many elements' do
+        
+      end
+      context 'when move is too few elements' do
+        
+      end
+      context 'when move is blank' do
+        
+      end  
+    end
+    
+    context 'when move-from sq has no piece there to move' do
+      
+    end
+    context 'when move-to sq has another piece there' do
+      xit 'replaces the piece'
+      xit 'sends message to change in_play status of piece in move-to sq to false'
+    end
+   end
 end

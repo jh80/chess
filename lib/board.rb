@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
+require_relative './pawn'
+require_relative './player'
+
 class Board
+  attr_reader :squares
   def initialize
     @squares = { 
     'a' => {'1' => '♖', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♜'},
@@ -22,7 +26,16 @@ class Board
   end
 
   def execute_move(move, player)
-    
+    move_from = move[0]
+    move_to = move[1]
+
+    return false unless sqs_exist_on_board?(move)
+            
+    return false unless holds_players_piece?(move_from, player)
+
+    update_for_move(move_from, move_to)
+
+    true
   end
   
   def print_board
@@ -35,6 +48,37 @@ class Board
   end
 
   private
+  # Changing values to represent move methods
+  def update_move_to_sq(move_from, move_to)
+    @squares[move_to[0]][move_to[1]] = @squares[move_from[0]][move_from[1]]
+  end
+
+  def update_move_from_sq(move_from)
+    @squares[move_from[0]][move_from[1]] = ' '
+  end
+
+  def update_for_move(move_from, move_to)
+    update_move_to_sq(move_from, move_to)
+    update_move_from_sq(move_from)
+    # Update moved piece's location
+    @squares[move_to[0]][move_to[1]].location = move_to    
+  end
+
+  # Check move can and should happen methods
+  def holds_players_piece?(move_from, player)
+    return false if @squares[move_from[0]][move_from[1]].color != player.color  
+    true
+  end
+
+  def sqs_exist_on_board?(move)
+    for sq in move 
+      return false unless sq.length == 2
+      return false unless @squares.keys.include?(sq[0])
+      return false unless @squares[sq[0]].keys.include?(sq[1])
+    end
+    true
+  end
+
   # Printing methods
   def print_top
     print '     '
