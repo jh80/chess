@@ -26,10 +26,10 @@ class Board
   end
 
   def execute_move(move, player)
-    move_from = move[0]
-    move_to = move[1]
+    move_from = move[0].downcase
+    move_to = move[1].downcase
 
-    return false unless sqs_exist_on_board?(move)
+    return false unless sqs_exist_on_board?([move_from, move_to])
             
     return false unless holds_players_piece?(move_from, player)
 
