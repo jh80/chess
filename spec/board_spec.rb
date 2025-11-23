@@ -256,55 +256,52 @@ describe Board do
       end
       context 'when move is too many elements' do
         let(:move) {['e4', 'e5', 'b2']}
-        xit 'does not change move-to' do
+        it 'does not change move-to' do
           move_to = move[1]
           expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_to[0]][move_to[1]]}
         end
-        xit 'does not change move-from' do
+        it 'does not change move-from' do
           move_from = move[0]
           expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_from[0]][move_from[1]]}
         end
-        xit 'does not send message to piece in move-to to update location' do
+        it 'does not send message to piece in move-to to update location' do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        xit 'returns false' do
+        it 'returns false' do
           expect(board_exec_nob.execute_move(move, player)).to eql(false)
         end           
       end
-      context 'when move is too few elements' do
+      context 'when move is one element' do
         let(:move) {['e4']}
-        xit 'does not change move-to' do
-          move_to = move[1]
-          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_to[0]][move_to[1]]}
+        it 'does not call method to update for move' do
+          expect(board_exec_nob).not_to receive(:update_for_move)
+          board_exec_nob.execute_move(move,player)
         end
-        xit 'does not change move-from' do
+        it 'does not change move-from' do
           move_from = move[0]
           expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_from[0]][move_from[1]]}
         end
-        xit 'does not send message to piece in move-to to update location' do
+        it 'does not send message to piece in move-to to update location' do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        xit 'returns false' do
+        it 'returns false' do
           expect(board_exec_nob.execute_move(move, player)).to eql(false)
         end           
       end
       context 'when move is blank' do
         let(:move) {[]}
-        xit 'does not change move-to' do
-          move_to = move[1]
-          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_to[0]][move_to[1]]}
+
+        it 'does not call method to update for move' do
+          expect(board_exec_nob).not_to receive(:update_for_move)
+          board_exec_nob.execute_move(move, player)
         end
-        xit 'does not change move-from' do
-          move_from = move[0]
-          expect{ board_exec_nob.execute_move(move, player) }.not_to change {board_exec_nob.squares[move_from[0]][move_from[1]]}
-        end
-        xit 'does not send message to piece in move-to to update location' do
+        it 'does not send message to piece in move-to to update location' do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        xit 'returns false' do
+        it 'returns false' do
           expect(board_exec_nob.execute_move(move, player)).to eql(false)
         end           
       end  

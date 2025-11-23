@@ -28,6 +28,7 @@ class Board
   end
 
   def execute_move(move, player)
+    return false unless move.length == 2
     return false unless sqs_exist_on_board?(move)
     move_from = move[0].downcase
     move_to = move[1].downcase
