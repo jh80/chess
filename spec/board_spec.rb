@@ -42,20 +42,21 @@ describe Board do
     context 'when move is on board and in format' do
       subject(:board_exec_form) {described_class.new}
       let(:player) {instance_double(Player, color: 'white')}
-      let(:pawn) {instance_double(Pawn, icon: '♙', location: 'a2', color: 'white')}
-      
+      let(:pawn_a) {instance_double(Pawn, icon: '♙', location: 'a2', color: 'white')}
+      let(:pawn_g) {instance_double(Pawn, icon: '♙', location: 'g2', color: 'white')}
       before do
         board_exec_form.instance_variable_set(:@squares, { 
-          'a' => {'1' => ' ', '2' => pawn , '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'a' => {'1' => ' ', '2' => pawn_a, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => pawn_g, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
-        allow(pawn).to receive(:location=)
+        allow(pawn_a).to receive(:location=)
+        allow(pawn_g).to receive(:location=)
       end
 
       context 'when coordinates are lowercase' do
@@ -63,15 +64,15 @@ describe Board do
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
           move_to_col = move[1][0]
           move_to_row = move[1][1]
-          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn)
+          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn_a)
         end
         it 'makes the move-from square blank' do 
           move_from_col = move[0][0]
           move_from_row = move[0][1]
-          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_from_col][move_from_row] }.from(pawn).to(' ')
+          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_from_col][move_from_row] }.from(pawn_a).to(' ')
         end
         it 'sends message to change the location varilable of the piece moved' do
-          expect(pawn).to receive(:location=).with('a4')
+          expect(pawn_a).to receive(:location=).with('a4')
           board_exec_form.execute_move(move, player)
         end
         it 'returns true' do
@@ -79,19 +80,19 @@ describe Board do
         end        
       end
       context 'when coordinates are uppercase' do
-        let(:move) {['A2', 'A4']}
+        let(:move) {['G2', 'G3']}
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
           move_to_col = move[1][0].downcase
           move_to_row = move[1][1].downcase
-          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn)
+          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn_g)
         end
         it 'makes the move-from square blank' do 
           move_from_col = move[0][0].downcase
           move_from_row = move[0][1].downcase
-          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_from_col][move_from_row] }.from(pawn).to(' ')
+          expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_from_col][move_from_row] }.from(pawn_g).to(' ')
         end
         it 'sends message to change the location varilable of the piece moved' do
-          expect(pawn).to receive(:location=).with('a4')
+          expect(pawn_g).to receive(:location=).with('g3')
           board_exec_form.execute_move(move, player)
         end
         it 'returns true' do

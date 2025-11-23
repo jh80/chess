@@ -28,11 +28,10 @@ class Board
   end
 
   def execute_move(move, player)
+    return false unless sqs_exist_on_board?(move)
     move_from = move[0].downcase
     move_to = move[1].downcase
-
-    return false unless sqs_exist_on_board?([move_from, move_to])
-            
+      
     return false unless holds_players_piece?(move_from, player)
 
     update_for_move(move_from, move_to)
@@ -74,9 +73,7 @@ class Board
 
   def sqs_exist_on_board?(move)
     for sq in move 
-      return false unless sq.length == 2
-      return false unless @squares.keys.include?(sq[0])
-      return false unless @squares[sq[0]].keys.include?(sq[1])
+      return false unless /^[a-h][1-8]$/i.match?(sq)
     end
     true
   end
