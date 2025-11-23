@@ -81,13 +81,13 @@ describe Board do
       context 'when coordinates are uppercase' do
         let(:move) {['A2', 'A4']}
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
-          move_to_col = move[1][0]
-          move_to_row = move[1][1]
+          move_to_col = move[1][0].downcase
+          move_to_row = move[1][1].downcase
           expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn)
         end
         it 'makes the move-from square blank' do 
-          move_from_col = move[0][0]
-          move_from_row = move[0][1]
+          move_from_col = move[0][0].downcase
+          move_from_row = move[0][1].downcase
           expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_from_col][move_from_row] }.from(pawn).to(' ')
         end
         it 'sends message to change the location varilable of the piece moved' do

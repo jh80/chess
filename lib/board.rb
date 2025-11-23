@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'pry-byebug'
+
 require_relative './pawn'
 require_relative './player'
 
@@ -48,7 +50,7 @@ class Board
   end
 
   private
-  # Changing values to represent move methods
+  # Changing values to create move methods
   def update_move_to_sq(move_from, move_to)
     @squares[move_to[0]][move_to[1]] = @squares[move_from[0]][move_from[1]]
   end
