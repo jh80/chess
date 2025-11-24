@@ -60,10 +60,15 @@ class Board
   end
 
   def update_for_move(move_from, move_to)
+    take_piece(move_to) unless self.squares[move_to[0]][move_to[1]] == ' '
     update_move_to_sq(move_from, move_to)
     update_move_from_sq(move_from)
     # Update moved piece's location
     @squares[move_to[0]][move_to[1]].location = move_to    
+  end
+
+  def take_piece(taken_piece_coords)
+    @squares[taken_piece_coords[0]][taken_piece_coords[1]].location = nil
   end
 
   # Check move can and should happen methods
