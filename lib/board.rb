@@ -32,8 +32,10 @@ class Board
     return false unless sqs_exist_on_board?(move)
     move_from = move[0].downcase
     move_to = move[1].downcase
-      
+    
+    # Check that player is moving their own a piece to a non-self-occupied space
     return false unless holds_players_piece?(move_from, player)
+    return false if holds_players_piece?(move_to, player)
 
     update_for_move(move_from, move_to)
 
