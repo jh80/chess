@@ -68,6 +68,7 @@ class Board
 
   # Check move can and should happen methods
   def holds_players_piece?(move_from, player)
+    return false if @squares[move_from[0]][move_from[1]] == ' '
     return false if @squares[move_from[0]][move_from[1]].color != player.color  
     true
   end

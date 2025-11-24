@@ -308,7 +308,42 @@ describe Board do
     end
     
     context 'when move-from sq has no piece there to move' do
-      
+      subject(:board_exec_no_piece) {described_class.new}
+      let(:player) {instance_double(Player, color: 'white')}
+      let(:pawn) {instance_double(Pawn, icon: '♙', location: 'e4', color: 'white')}
+      let(:move) {['a2', 'a3']}
+      before do
+        board_exec_no_piece.instance_variable_set(:@squares, { 
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => pawn, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+        allow(pawn).to receive(:location=)    
+      end
+      it 'does not send message to update for move' do
+        expect(board_exec_no_piece).not_to receive(:update_for_move)
+        board_exec_no_piece.execute_move(move, player)
+      end
+      it 'does not change move-to' do
+        move_to = move[1]
+        expect{ board_exec_no_piece.execute_move(move, player) }.not_to change {board_exec_no_piece.squares[move_to[0]][move_to[1]]}
+      end
+      it 'does not change move-from' do
+        move_from = move[0]
+        expect{ board_exec_no_piece.execute_move(move, player) }.not_to change {board_exec_no_piece.squares[move_from[0]][move_from[1]]}
+      end
+      it 'does not send message to piece in move-to to update location' do
+        expect(pawn).not_to receive(:location=)
+        board_exec_no_piece.execute_move(move, player)
+      end
+      it 'returns false' do
+        expect(board_exec_no_piece.execute_move(move, player)).to eql(false)
+      end
     end
     context 'when move-to sq has another piece there' do
       xit 'replaces the piece'
