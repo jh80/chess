@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-class Pawn
+require_relative './piece'
+
+class Pawn < Piece
   attr_reader :icon, :color
   attr_accessor :location
-  def initialize
-    @icon = nil
-    @location = nil
-    @color = nil
+  def initialize(location, color)
+    super(location, color)
+    @icon = color == 'black' ? '♟' : '♙'
   end
 end
