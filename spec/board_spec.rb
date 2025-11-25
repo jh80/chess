@@ -432,19 +432,4 @@ describe Board do
     end
   end
 end
-
-# it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
-#   move_to_col = move[1][0]
-#   move_to_row = move[1][1]
-#   expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn_a)
-# end
-# it 'makes the move-from square blank' do 
-  
-# end
-# it 'sends message to change the location varilable of the piece moved' do
-#   expect(pawn_a).to receive(:location=).with('a4')
-#   board_exec_form.execute_move(move, player)
-# end
-# it 'returns true' do
-#   expect(board_exec_form.execute_move(move, player)).to eql(true)
-# end        
+    
