@@ -2,9 +2,11 @@
 
 class Player
   attr_reader :color
-  def initialize
-    @color = nil
+  def initialize(name, color)
+    @color = color
+    @name = name
   end
+  
   def take_turn(board)
     loop do
       move = board.get_move
