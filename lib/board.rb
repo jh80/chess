@@ -24,7 +24,7 @@ class Board
     'h' => {'1' => Rook.new('h1', 'white'), '2' => Pawn.new('h2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' =>  Pawn.new('h7', 'black'), '8' => Rook.new('h8', 'black')},
     }
     @messages = { enter_move_message: 'What move do you want to make?
-      Enter the coordinates of the piece you want to move and the square you want to move it to in the: a2, a4 format.'}
+      Enter the coordinates of the piece you want to move and the square you want to move it to in the: a2 a4 ,format.'}
   end
 
   def get_move
