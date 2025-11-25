@@ -4,7 +4,7 @@ require_relative '../lib/player.rb'
 require_relative '../lib/board.rb'
 describe Player do
   describe '#take_turn' do
-    subject(:player_turn) { described_class.new }
+    subject(:player_turn) { described_class.new('Black', 'black') }
     let(:board_turn) { instance_double(Board)}
     context 'when the move entered is executable the first time' do
       before do

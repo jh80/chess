@@ -23,12 +23,12 @@ class Board
     'g' => {'1' => Knight.new('g1', 'white'), '2' => Pawn.new('g2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('g7', 'black'), '8' => Knight.new('g8', 'black')},
     'h' => {'1' => Rook.new('h1', 'white'), '2' => Pawn.new('h2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' =>  Pawn.new('h7', 'black'), '8' => Rook.new('h8', 'black')},
     }
-    @messages = { enter_move_message: 'What move do you want to make?
-      Enter the coordinates of the piece you want to move and the square you want to move it to in the: a2 a4 ,format.'}
+    @messages = { turn_prompt: ' to move, enter your move:'
+    }
   end
 
-  def get_move
-    puts @messages[:enter_move_message]
+  def get_move(player)
+    puts player.name + @messages[:turn_prompt]
     gets.chomp.split(' ')
   end
 
