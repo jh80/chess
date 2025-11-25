@@ -14,14 +14,14 @@ class Board
   attr_reader :squares
   def initialize
     @squares = { 
-    'a' => {'1' => '♖', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♜'},
-    'b' => {'1' => '♘', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♞'},
-    'c' => {'1' => '♗', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♝'},
-    'd' => {'1' => '♕', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♛'},
-    'e' => {'1' => '♔', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♚'},
-    'f' => {'1' => '♗', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♝'},
-    'g' => {'1' => '♘', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♞'},
-    'h' => {'1' => '♖', '2' => '♙', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => '♟', '8' => '♜'},
+    'a' => {'1' => Rook.new('a1', 'white'), '2' => Pawn.new('a2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('a7', 'black'), '8' => Rook.new('a8', 'black')},
+    'b' => {'1' => Knight.new('b1', 'white'), '2' => Pawn.new('b2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('b7', 'black'), '8' => Knight.new('b8', 'black')},
+    'c' => {'1' => Bishop.new('c1', 'white'), '2' => Pawn.new('c2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('c7', 'black'), '8' => Bishop.new('c8', 'black')},
+    'd' => {'1' => Queen.new('d1', 'white'), '2' => Pawn.new('d2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('d7', 'black'), '8' => Queen.new('d8', 'black')},
+    'e' => {'1' => King.new('e1', 'white'), '2' => Pawn.new('e2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('e7', 'black'), '8' => King.new('e8', 'black')},
+    'f' => {'1' => Bishop.new('f1', 'white'), '2' => Pawn.new('f2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('f7', 'black'), '8' => Bishop.new('f8', 'black')},
+    'g' => {'1' => Knight.new('g1', 'white'), '2' => Pawn.new('g2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('g7', 'black'), '8' => Knight.new('g8', 'black')},
+    'h' => {'1' => Rook.new('h1', 'white'), '2' => Pawn.new('h2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' =>  Pawn.new('h7', 'black'), '8' => Rook.new('h8', 'black')},
     }
     @messages = { enter_move_message: 'What move do you want to make?
       Enter the coordinates of the piece you want to move and the square you want to move it to in the: a2, a4 format.'}
