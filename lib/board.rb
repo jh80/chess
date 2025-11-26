@@ -33,18 +33,18 @@ class Board
   end
 
   def execute_move(move, player)
-    return false unless move.length == 2
-    return false unless sqs_exist_on_board?(move)
+    return :improper_format unless move.length == 2
+    return :not_on_board unless sqs_exist_on_board?(move)
     move_from = move[0].downcase
     move_to = move[1].downcase
     
     # Check that player is moving their own a piece to a non-self-occupied space
-    return false unless holds_players_piece?(move_from, player)
-    return false if holds_players_piece?(move_to, player)
+    return :not_your_piece unless holds_players_piece?(move_from, player)
+    return :no_taking_your_piece if holds_players_piece?(move_to, player)
 
     update_for_move(move_from, move_to)
 
-    true
+    return 0
   end
   
   def print_board

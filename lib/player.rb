@@ -5,12 +5,34 @@ class Player
   def initialize(name, color)
     @color = color
     @name = name
+    @messages = { improper_format: <<~HEREDOC,
+      You must enter your move in the format: [(move from)xy][space][(move to)xy]
+      example: a2 a4
+      Try again.
+      HEREDOC
+      not_on_board: <<~HEREDOC,
+      The coordinates you entered don\'t exist on the board.
+      x-axis is a-h, y-axis is 1-0.
+      Try again.
+      HEREDOC
+      not_your_piece: <<~HEREDOC,
+      You don\'t have a piece in that square.
+      The first coordinate you enter should be for your piece you want moved.
+      Try again.
+      HEREDOC
+      no_taking_your_piece: <<~HEREDOC,
+      You can\'t move to a spot containing one of your own pieces.
+      Try again.
+      HEREDOC
+    }
   end
 
   def take_turn(board)
     loop do
       move = board.get_move(self)
-      break if board.execute_move(move, self)      
+      move_result = board.execute_move(move, self)
+      break if move_result == 0
+      puts @messages[move_result]
     end
   end
 end
