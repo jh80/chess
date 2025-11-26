@@ -7,7 +7,7 @@ class Game
   attr_reader :messages
   def initialize
     @board = Board.new()
-    @players = [Player.new('Player 1', 'white'), Player.new('Player 2', 'black')]
+    @players = [Player.new('White', 'white'), Player.new('Black', 'black')]
     @messages = { introduction: <<~HEREDOC
       Time for some chess!
       White goes first. 
