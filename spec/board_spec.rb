@@ -76,7 +76,7 @@ describe Board do
           board_exec_form.execute_move(move, player)
         end
         it 'returns true' do
-          expect(board_exec_form.execute_move(move, player)).to eql(true)
+          expect(board_exec_form.execute_move(move, player)).to eql(0)
         end        
       end
       context 'when coordinates are uppercase' do
@@ -96,7 +96,7 @@ describe Board do
           board_exec_form.execute_move(move, player)
         end
         it 'returns true' do
-          expect(board_exec_form.execute_move(move, player)).to eql(true)
+          expect(board_exec_form.execute_move(move, player)).to eql(0)
         end       
       end
     end
@@ -134,7 +134,7 @@ describe Board do
         board_exec_color.execute_move(move, player)       
       end
       it 'returns false' do
-        expect(board_exec_color.execute_move(move, player)).to eql(false)
+        expect(board_exec_color.execute_move(move, player)).to eql(:not_your_piece)
       end
     end
     context 'when move is invalid in some way' do
@@ -165,7 +165,7 @@ describe Board do
           expect { board_exec_nob.execute_move(move, player) }.not_to change { board_exec_nob.squares[move_from[0]][move_from[1]].location }
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
       context 'when move-from is not on board' do
@@ -179,7 +179,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
       context 'when move-to sq is too many figures' do
@@ -197,7 +197,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
       context 'when move-from sq is too many figures' do
@@ -215,7 +215,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end        
       end
       context 'when move-to is one long' do
@@ -233,7 +233,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end           
       end
       context 'when move-from is one long' do
@@ -251,7 +251,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end           
       end
       context 'when move is too many elements' do
@@ -269,7 +269,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end
       context 'when move is one element' do
@@ -287,7 +287,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end
       context 'when move is blank' do
@@ -302,7 +302,7 @@ describe Board do
           board_exec_nob.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_nob.execute_move(move, player)).to eql(false)
+          expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end  
     end
@@ -342,7 +342,7 @@ describe Board do
         board_exec_no_piece.execute_move(move, player)
       end
       it 'returns false' do
-        expect(board_exec_no_piece.execute_move(move, player)).to eql(false)
+        expect(board_exec_no_piece.execute_move(move, player)).to eql(:not_your_piece)
       end
     end
     context 'when move-to sq has another piece there' do
@@ -426,7 +426,7 @@ describe Board do
           board_exec_my_piece.execute_move(move, player)
         end
         it 'returns false' do
-          expect(board_exec_my_piece.execute_move(move, player)).to eql(false)
+          expect(board_exec_my_piece.execute_move(move, player)).to eql(:no_taking_your_piece)
         end
       end
     end
