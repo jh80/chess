@@ -431,5 +431,38 @@ describe Board do
       end
     end
   end
+
+  describe '#sq' do
+    subject(:board_sq) {described_class.new}
+    let(:pawn_c3) {instance_double(Pawn)}
+    let(:queen_f2) {instance_double(Queen)}
+    before do
+      board_sq.instance_variable_set(:@squares, { 
+        'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'c' => {'1' => ' ', '2' => ' ', '3' => pawn_c3, '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'f' => {'1' => ' ', '2' => queen_f2, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        })      
+    end
+    context 'when sq location contains instance of a pawn object' do
+      it 'returns the pawn instance' do
+        expect(board_sq.sq('c3')).to be pawn_c3
+      end
+    end
+    context 'when sq location contains a space character' do
+      it 'returns the space character' do
+        expect(board_sq.sq('g6')).to be ' '
+      end
+    end
+    context 'when sq location contains an instance of a queen object' do
+      it 'returns the queen instance' do
+        expect(board_sq.sq('f2')).to be queen_f2
+      end
+    end
+  end
 end
     
