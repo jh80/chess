@@ -57,6 +57,9 @@ class Board
   end
 
   private
+  def sq(location)
+    squares[location[0]][location[1]]
+  end
   # Changing values to create move methods
   def update_move_to_sq(move_from, move_to)
     @squares[move_to[0]][move_to[1]] = @squares[move_from[0]][move_from[1]]
