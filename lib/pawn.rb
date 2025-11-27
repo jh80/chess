@@ -13,12 +13,12 @@ class Pawn < Piece
 
   def find_moves(board)
     moves = []
-    forward_sq = location[0] + (location[1].to_i + 1).to_s
-    l_diag_sq = (location[0].ord - 1).chr + (location[1].to_i + 1).to_s
-    r_diag_sq = (location[0].ord + 1).chr + (location[1].to_i + 1).to_s
-    moves << forward_sq if board.squares[forward_sq[0]][forward_sq[1]] == ' '
-    moves << l_diag_sq if board.squares[l_diag_sq[0]][l_diag_sq[1]] != ' '
-    moves << r_diag_sq if board.squares[r_diag_sq[0]][r_diag_sq[1]] != ' '
+    forward_sq = up(location, 1)
+    l_diag_sq = left(forward_sq, 1)
+    r_diag_sq = right(forward_sq, 1)
+    moves << forward_sq if board.sq(forward_sq) == ' '
+    moves << l_diag_sq if board.sq(l_diag_sq) != ' '
+    moves << r_diag_sq if board.sq(r_diag_sq) != ' '
     moves
   end
 end
