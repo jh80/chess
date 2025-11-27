@@ -2,6 +2,7 @@
 
 class Piece
   attr_reader :icon
+  attr_accessor :location
   def initialize (location, color)
     @location = location
     @color = color
@@ -12,47 +13,47 @@ class Piece
     self.icon
   end
 
-  private
-
-  def up(location, shift)
-    return north(location, shift) if @color == 'white'
-    return south(location, shift) if @color == 'black'
+private  
+# Find sq coords in a direction
+  def up(shift, location = self.location)
+    return north(shift, location) if @color == 'white'
+    return south(shift, location) if @color == 'black'
   end
 
-  def down(location, shift)
-    return north(location, shift) if @color == 'black'
-    return south(location, shift) if @color == 'white'
+  def down(shift, location = self.location)
+    return north(shift, location) if @color == 'black'
+    return south(shift, location) if @color == 'white'
   end
 
-  def left(location, shift)
-    return west(location, shift) if @color == 'white'
-    return east(location, shift) if @color == 'black'
+  def left(shift, location = self.location)
+    return west(shift, location) if @color == 'white'
+    return east(shift, location) if @color == 'black'
   end
 
-  def right(location, shift)
-    return west(location, shift) if @color == 'black'
-    return east(location, shift) if @color == 'white'
+  def right(shift, location = self.location)
+    return west(shift, location) if @color == 'black'
+    return east(shift, location) if @color == 'white'
   end
 
-  def north(location, shift)
+  def north(shift, location = self.location)
     new_loc = location[0] + (location[1].to_i + shift).to_s
     return false unless /^[a-h][1-8]$/i.match?(new_loc)
     return new_loc
   end
 
-  def south(location, shift)
+  def south(shift, location = self.location)
     new_loc = location[0] + (location[1].to_i - shift).to_s
     return false unless /^[a-h][1-8]$/i.match?(new_loc)
     return new_loc
   end
 
-  def west(location, shift)
+  def west(shift, location = self.location)
     new_loc = (location[0].ord - shift).chr + location[1]
     return false unless /^[a-h][1-8]$/i.match?(new_loc)
     return new_loc
   end
 
-  def east(location, shift)
+  def east(shift, location = self.location)
     new_loc = (location[0].ord + shift).chr + location[1]
     return false unless /^[a-h][1-8]$/i.match?(new_loc)
     return new_loc
