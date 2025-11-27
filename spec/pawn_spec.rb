@@ -48,10 +48,17 @@ describe Pawn do
           expect(w_pawn.find_moves(board_bd_bf)).to contain_exactly('c4')
         end
       end
-      context 'when self is in front of pawn' do
-        
+      context 'when self color is in front of pawn' do
+        let(:w_pawn2) {instance_double(Pawn, color: 'white', location: 'd4')}
+        let(:board_bd_bf) {instance_double(Board)}
+        it 'empty array' do
+          allow(board_bd_bf).to receive(:sq).with('c4'). and_return(' ')
+          allow(board_bd_bf).to receive(:sq).with('d4'). and_return(w_pawn2)
+          allow(board_bd_bf).to receive(:sq).with('e4'). and_return(' ')
+          expect(w_pawn.find_moves(board_bd_bf)).to be_empty
+        end        
       end
-      context 'when an opponent piece is on diagonal away, they are on other diagonal, and space in front is open' do
+      context 'when an opponent piece is on diagonal away, self color on other diagonal, and space in front is open' do
         
       end
       context 'when an opponent is on both diagonals and in front space' do
