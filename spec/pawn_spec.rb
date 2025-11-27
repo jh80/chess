@@ -6,37 +6,46 @@ describe Pawn do
   describe '#find_moves' do
     context 'when pawn is white' do
       subject(:w_pawn) {described_class.new('d3', 'white')}
+      
       context 'when spot in front of pawn is open, no pieces on diagonals' do
-        let(:board) {instance_double(Board, squares: { 
-          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'd' => {'1' => ' ', '2' => ' ', '3' => w_pawn, '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-        })}
+        # let(:board) {instance_double(Board, squares: { 
+        #   'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'd' => {'1' => ' ', '2' => ' ', '3' => w_pawn, '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        # })}
+        let(:board_forward) {instance_double(Board)}
         it 'returns array with just the space in front' do
-          expect(w_pawn.find_moves(board)).to contain_exactly('d4')
+          allow(board_forward).to receive(:sq).with('c4'). and_return(' ')
+          allow(board_forward).to receive(:sq).with('d4'). and_return(' ')
+          allow(board_forward).to receive(:sq).with('e4'). and_return(' ')
+          expect(w_pawn.find_moves(board_forward)).to contain_exactly('d4')
         end
       end
       
       context 'when opponent is in front of pawn and diagonal to the pawn' do
         let(:b_knight) {instance_double(Knight, color: 'black', location: 'c4')}
         let(:b_pawn) {instance_double(Pawn, color: 'black', location: 'd4')}
-        let(:board) {instance_double(Board, squares: { 
-          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => b_knight, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'd' => {'1' => ' ', '2' => ' ', '3' => w_pawn, '4' => b_pawn, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-        })}
+        # let(:board) {instance_double(Board, squares: { 
+        #   'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => b_knight, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'd' => {'1' => ' ', '2' => ' ', '3' => w_pawn, '4' => b_pawn, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        #   'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+        # })}
+        let(:board_bd_bf) {instance_double(Board)}
         it 'returns array with coords to sq diagonal with piece' do
-          expect(w_pawn.find_moves(board)).to contain_exactly('c4')
+          allow(board_bd_bf).to receive(:sq).with('c4'). and_return(b_knight)
+          allow(board_bd_bf).to receive(:sq).with('d4'). and_return(b_pawn)
+          allow(board_bd_bf).to receive(:sq).with('e4'). and_return(' ')
+          expect(w_pawn.find_moves(board_bd_bf)).to contain_exactly('c4')
         end
       end
       context 'when self is in front of pawn' do
