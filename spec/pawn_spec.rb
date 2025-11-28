@@ -6,7 +6,6 @@ describe Pawn do
   describe '#find_moves' do
     context 'when pawn is white' do
       subject(:w_pawn) {described_class.new('d3', 'white')}
-      
       context 'when spot in front of pawn is open, no pieces on diagonals' do
         # let(:board) {instance_double(Board, squares: { 
         #   'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
@@ -23,6 +22,7 @@ describe Pawn do
           allow(board_forward).to receive(:sq).with('c4'). and_return(' ')
           allow(board_forward).to receive(:sq).with('d4'). and_return(' ')
           allow(board_forward).to receive(:sq).with('e4'). and_return(' ')
+
           expect(w_pawn.find_moves(board_forward)).to contain_exactly('d4')
         end
       end
@@ -45,6 +45,7 @@ describe Pawn do
           allow(board_bd_bf).to receive(:sq).with('c4'). and_return(b_knight)
           allow(board_bd_bf).to receive(:sq).with('d4'). and_return(b_pawn)
           allow(board_bd_bf).to receive(:sq).with('e4'). and_return(' ')
+
           expect(w_pawn.find_moves(board_bd_bf)).to contain_exactly('c4')
         end
       end
@@ -55,10 +56,11 @@ describe Pawn do
           allow(board_wf).to receive(:sq).with('c4'). and_return(' ')
           allow(board_wf).to receive(:sq).with('d4'). and_return(w_pawn2)
           allow(board_wf).to receive(:sq).with('e4'). and_return(' ')
+
           expect(w_pawn.find_moves(board_wf)).to be_empty
         end        
       end
-      context 'when an opponent piece is on diagonal away, self color on other diagonal, and space in front is open' do
+      context 'when an opponent piece is on diagonal, self color on other diagonal, and space in front is open' do
         let(:w_knight) {instance_double(Knight, color: 'white', location: 'c4')}
         let(:b_knight) {instance_double(Knight, color: 'black', location: 'e4')}
         let(:board_wd_bd) {instance_double(Board)}
@@ -66,31 +68,105 @@ describe Pawn do
           allow(board_wd_bd).to receive(:sq).with('c4').and_return(w_knight)
           allow(board_wd_bd).to receive(:sq).with('d4').and_return(' ')
           allow(board_wd_bd).to receive(:sq).with('e4').and_return(b_knight)
+
           expect(w_pawn.find_moves(board_wd_bd)).to contain_exactly('e4', 'd4')
         end
       end
       context 'when an opponent is on both diagonals and in front space' do
-        
+        let(:b_knight2) {instance_double(Knight, color: 'black', location: 'c4')}
+        let(:b_knight) {instance_double(Knight, color: 'black', location: 'e4')}
+        let(:b_pawn) {instance_double(Pawn, color: 'black', location: 'd4')}
+        let(:board_bd_bf_bd) {instance_double(Board)}
+        it 'returns array with coords of black piece and front space' do
+          allow(board_bd_bf_bd).to receive(:sq).with('c4').and_return(b_knight2)
+          allow(board_bd_bf_bd).to receive(:sq).with('d4').and_return(b_pawn)
+          allow(board_bd_bf_bd).to receive(:sq).with('e4').and_return(b_knight)
+
+          expect(w_pawn.find_moves(board_bd_bf_bd)).to contain_exactly('c4', 'e4')
+        end
       end      
     end
     context 'when pawn is black' do
+      subject(:b_pawn) {described_class.new('f5', 'black')}
+      let(:board_black) {instance_double(Board)}
+      let(:w_queen) {instance_double(Queen, color: 'white', location: 'e4')}
+      let(:w_bishop) {instance_double(Bishop, color: 'white', location: 'f4')}
+      let(:w_rook) {instance_double(Rook, color: 'white', location: 'g4')}
+      let(:b_queen) {instance_double(Queen, color: 'black', location: 'e4')}
+      let(:b_bishop) {instance_double(Bishop, color: 'black', location: 'f4')}
+      let(:b_rook) {instance_double(Rook, color: 'black', location: 'g4')}      
       context 'when spot in front of pawn is open' do
-        
+        it 'returns an array with the front spot coords' do
+          allow(board_black).to receive(:sq).with('e4').and_return(' ')
+          allow(board_black).to receive(:sq).with('f4').and_return(' ')
+          allow(board_black).to receive(:sq).with('g4').and_return(' ')
+
+          expect(b_pawn.find_moves(board_black)).to contain_exactly('f4')
+        end
       end
       context 'when opponent is in front of pawn and diagonal to the pawn' do
-        
+        it 'returns an array with opponent diagonal coords' do
+          allow(board_black).to receive(:sq).with('e4').and_return(' ')
+          allow(board_black).to receive(:sq).with('f4').and_return(w_bishop)
+          allow(board_black).to receive(:sq).with('g4').and_return(w_rook)
+
+          expect(b_pawn.find_moves(board_black)).to contain_exactly('g4')
+        end        
       end
       context 'when self is in front of pawn' do
-        
+        it 'returns an empty array' do
+          allow(board_black).to receive(:sq).with('e4').and_return(' ')
+          allow(board_black).to receive(:sq).with('f4').and_return(b_bishop)
+          allow(board_black).to receive(:sq).with('g4').and_return(' ')
+
+          expect(b_pawn.find_moves(board_black)).to be_empty
+        end     
       end
-      context 'when an opponent piece is on diagonal away and space in front is open' do
-        
+      context 'when an opponent piece is on diagonal and space in front is open' do
+        it 'returns an array with coords of opponent diagonal and front sq' do
+          allow(board_black).to receive(:sq).with('e4').and_return(w_queen)
+          allow(board_black).to receive(:sq).with('f4').and_return(' ')
+          allow(board_black).to receive(:sq).with('g4').and_return(' ')
+
+          expect(b_pawn.find_moves(board_black)).to contain_exactly('e4', 'f4')
+        end   
       end
       context 'when an opponent is on both diagonals and in front space' do
-        
+        it 'returns an array with both diagonals' do
+          allow(board_black).to receive(:sq).with('e4').and_return(w_queen)
+          allow(board_black).to receive(:sq).with('f4').and_return(w_bishop)
+          allow(board_black).to receive(:sq).with('g4').and_return(w_rook)
+
+          expect(b_pawn.find_moves(board_black)).to contain_exactly('e4', 'g4')
+        end   
       end      
     end
-    context 'piece on edge' 
+    context 'when piece is on side edge' do
+      let(:board_edge) {instance_double(Board)}
+      context 'when with opponent on diagonal and open front' do
+        context 'when piece is white' do
+          subject(:w_pawn_edge) {described_class.new('h3', 'white')}
+          let(:b_knight) {instance_double(Knight, color: 'black', location: 'g4')}
+
+          it 'returns array with opponent diagonal and front' do
+            allow(board_edge).to receive(:sq).with('g4').and_return(b_knight)
+            allow(board_edge).to receive(:sq).with('h4').and_return(' ')
+
+            expect(w_pawn_edge.find_moves(board_edge)).to contain_exactly('g4', 'h4')
+          end
+        end  
+      end
+      context 'when piece is black' do
+        subject(:b_pawn_edge) {described_class.new('a6', 'black')}
+
+        it 'returns array with coords of just front sq' do
+          allow(board_edge).to receive(:sq).with('a5').and_return(' ')
+          allow(board_edge).to receive(:sq).with('b5').and_return(' ')
+
+          expect(b_pawn_edge.find_moves(board_edge)).to contain_exactly('a5')
+        end
+      end
+    end
     context 'piece other side of board'
   end
 end
