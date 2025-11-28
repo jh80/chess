@@ -50,16 +50,24 @@ describe Pawn do
       end
       context 'when self color is in front of pawn' do
         let(:w_pawn2) {instance_double(Pawn, color: 'white', location: 'd4')}
-        let(:board_bd_bf) {instance_double(Board)}
-        it 'empty array' do
-          allow(board_bd_bf).to receive(:sq).with('c4'). and_return(' ')
-          allow(board_bd_bf).to receive(:sq).with('d4'). and_return(w_pawn2)
-          allow(board_bd_bf).to receive(:sq).with('e4'). and_return(' ')
-          expect(w_pawn.find_moves(board_bd_bf)).to be_empty
+        let(:board_wf) {instance_double(Board)}
+        it 'returns empty array' do
+          allow(board_wf).to receive(:sq).with('c4'). and_return(' ')
+          allow(board_wf).to receive(:sq).with('d4'). and_return(w_pawn2)
+          allow(board_wf).to receive(:sq).with('e4'). and_return(' ')
+          expect(w_pawn.find_moves(board_wf)).to be_empty
         end        
       end
       context 'when an opponent piece is on diagonal away, self color on other diagonal, and space in front is open' do
-        
+        let(:w_knight) {instance_double(Knight, color: 'white', location: 'c4')}
+        let(:b_knight) {instance_double(Knight, color: 'black', location: 'e4')}
+        let(:board_wd_bd) {instance_double(Board)}
+        it 'returns array with coords of black piece and front space' do
+          allow(board_wd_bd).to receive(:sq).with('c4').and_return(w_knight)
+          allow(board_wd_bd).to receive(:sq).with('d4').and_return(' ')
+          allow(board_wd_bd).to receive(:sq).with('e4').and_return(b_knight)
+          expect(w_pawn.find_moves(board_wd_bd)).to contain_exactly('e4', 'd4')
+        end
       end
       context 'when an opponent is on both diagonals and in front space' do
         
