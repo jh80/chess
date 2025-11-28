@@ -21,17 +21,4 @@ class Pawn < Piece
     moves << r_diag_coords if my_opponent?(board.sq(r_diag_coords))
     moves
   end
-
-  private
-
-  def my_opponent?(sq_contents)
-    return false if open?(sq_contents)
-    return false if sq_contents.color == self.color
-    return true
-  end
-
-  def open?(sq_contents)
-    return true if sq_contents == ' '
-    false
-  end
 end

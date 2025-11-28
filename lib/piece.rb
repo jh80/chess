@@ -14,6 +14,19 @@ class Piece
   end
 
 private  
+
+# Determine what color/ if open of a sq
+  def my_opponent?(sq_contents)
+    return false if open?(sq_contents)
+    return false if sq_contents.color == self.color
+    return true
+  end
+
+  def open?(sq_contents)
+    return true if sq_contents == ' '
+    false
+  end
+
 # Find sq coords in a direction
   def up(shift, location = self.location)
     return north(shift, location) if @color == 'white'
