@@ -1,6 +1,8 @@
 # frozen_string_literal: true
+require 'pry-byebug'
 
 require_relative './piece'
+require_relative './board'
 
 class Rook < Piece
   attr_reader :icon, :color
@@ -9,4 +11,27 @@ class Rook < Piece
     super(location, color)
     @icon = color == 'black' ? '♜' : '♖'
   end
+
+  def find_moves(board)
+    moves = []
+    steps = 1
+    loop do
+      sq_coords = up(steps)
+      break unless on_board?(sq_coords)
+      sq_contents = board.sq(sq_coords)
+      if open?(sq_contents)
+        moves << sq_coords
+        steps += 1
+      elsif my_opponent?(sq_contents)
+        moves << sq_coords
+        break
+      else
+        break
+      end
+    end
+    moves
+  end
+
+  private
+
 end
