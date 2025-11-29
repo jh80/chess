@@ -172,5 +172,50 @@ describe Pawn do
         expect(true).to be false
       end
     end
+    context 'when piece is in second row' do
+      let(:board_2sq) {instance_double(Board)}
+      context 'when piece is white' do
+        subject(:w_pawn_2sq) {described_class.new('a2', 'white')}
+        before do
+          allow(board_2sq).to receive(:sq).with('a3').and_return(' ')
+          allow(board_2sq).to receive(:sq).with('b3').and_return(' ')
+        end
+        it 'includes double move sq' do
+          allow(board_2sq).to receive(:sq).with('a4').and_return(' ')
+
+          expect(w_pawn_2sq.find_moves(board_2sq)).to contain_exactly('a3', 'a4')
+        end
+
+        context 'when opponents piece is in double move coords' do
+          let(:b_bishop_2sq) {instance_double(Bishop, location: 'a4', color: 'white')}
+          it 'does not include double move coords' do
+            allow(board_2sq).to receive(:sq).with('a4').and_return(b_bishop_2sq)
+
+            expect(w_pawn_2sq.find_moves(board_2sq)).to contain_exactly('a3')
+          end
+        end
+      end
+      context 'when piece is black' do
+        subject(:b_pawn_2sq) {described_class.new('c7', 'black')}
+        let(:w_knight_2sq) {instance_double(Knight, color: 'white', location: 'd6')}
+        before do
+          allow(board_2sq).to receive(:sq).with('c6').and_return(' ')
+          allow(board_2sq).to receive(:sq).with('d6').and_return(w_knight_2sq)
+          allow(board_2sq).to receive(:sq).with('b6').and_return(' ')          
+        end
+        it 'includes double move coords' do
+          allow(board_2sq).to receive(:sq).with('c5').and_return(' ')
+
+          expect(b_pawn_2sq.find_moves(board_2sq)).to contain_exactly('c6', 'c5', 'd6')
+        end
+        context 'when self piece is in double move sq' do
+          let(:b_rook_2sq) {instance_double(Rook, color: 'black', location: 'c5')}
+          it 'does not include double move coords' do
+            allow(board_2sq).to receive(:sq).with('c5').and_return('')
+          end
+        end
+      end
+      
+    end
   end
 end
