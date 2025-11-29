@@ -15,6 +15,10 @@ class Piece
 
 private  
 
+  def on_board?(location)
+    /^[a-h][1-8]$/i.match?(location)
+  end
+
 # Determine what color/ if open of a sq
   def my_opponent?(sq_contents)
     return false if open?(sq_contents)
