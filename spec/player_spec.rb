@@ -8,7 +8,7 @@ describe Player do
     let(:board_turn) { instance_double(Board)}
     context 'when the move entered is executable the first time' do
       before do
-        allow(board_turn).to receive(:execute_move).and_return(true)
+        allow(board_turn).to receive(:execute_move).and_return(0)
         allow(board_turn).to receive(:get_move)        
       end
       it 'sends #get_move to board one time' do
@@ -23,7 +23,7 @@ describe Player do
     end
     context 'when the move entered is unexecutable, unexecutable, unexecutable then executable' do
       before do
-        allow(board_turn).to receive(:execute_move).and_return(false, false, false, true)
+        allow(board_turn).to receive(:execute_move).and_return(1, 4, 3, 0)
         allow(board_turn).to receive(:get_move)        
       end
       it 'sends #get_move to board four times' do
