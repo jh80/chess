@@ -13,6 +13,12 @@ class Rook < Piece
   end
 
   def find_moves(board)
+    search_up_column(board)
+  end
+
+  private
+
+  def search_up_column(board)
     moves = []
     steps = 1
     loop do
@@ -31,7 +37,4 @@ class Rook < Piece
     end
     moves
   end
-
-  private
-
 end
