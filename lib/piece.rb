@@ -32,6 +32,31 @@ private
   end
 
 # Find sq coords in a direction
+
+  def ul_diag(shift, location = self.location)
+    up_coord = up(shift, location)
+    return false unless up_coord
+    left(shift, up_coord)
+  end
+
+  def ur_diag(shift, location = self.location)
+    up_coord = up(shift, location)
+    return false unless up_coord
+    right(shift, up_coord)
+  end
+
+  def dl_diag(shift, location = self.location)
+    down_coord = down(shift, location)
+    return false unless down_coord
+    left(shift, down_coord)
+  end
+
+  def dr_diag(shift, location = self.location)
+    down_coord = down(shift, location)
+    return false unless down_coord
+    right(shift, down_coord)
+  end
+
   def up(shift, location = self.location)
     return north(shift, location) if @color == 'white'
     return south(shift, location) if @color == 'black'
