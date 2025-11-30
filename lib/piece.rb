@@ -82,7 +82,7 @@ private
     steps = 1
     loop do
       sq_coords = yield(steps)
-      break unless on_board?(sq_coords)
+      break unless sq_coords
       sq_contents = board.sq(sq_coords)
       if open?(sq_contents)
         moves << sq_coords
