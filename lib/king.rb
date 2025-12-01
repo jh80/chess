@@ -12,25 +12,19 @@ class King < Piece
   end
 
   def find_moves(board)
-    n_move = check_for_move(board) {north(1)}
-    ne_move = check_for_move(board) {ne_diag(1)}
-    nw_move = check_for_move(board) {nw_diag(1)}
-    e_move = check_for_move(board) {east(1)}
-    w_move = check_for_move(board) {west(1)}
-    s_move = check_for_move(board) {south(1)}
-    se_move = check_for_move(board) {se_diag(1)}
-    sw_move = check_for_move(board) {sw_diag(1)}
-
-    n_move + ne_move + nw_move + e_move + w_move + s_move + se_move + sw_move
+    directions = [north(1), ne_diag(1), nw_diag(1), east(1), west(1), se_diag(1), sw_diag(1), south(1)]
+    # for each direction, add the resulting move if it is legal
+    directions.reduce([]) do |moves, directional_coords| 
+      moves << directional_coords if legal_move?(board, directional_coords)
+      moves
+    end
   end
 
   private
-  
-  # Simplified version of traverse_for_moves (doesn't loop, treats opponent sq and open sq the same)
-  def check_for_move(board)
-    sq_coords = yield()
-    return [] unless sq_coords
+  # Does not distinguish between opponent sq and open sq
+  def legal_move?(board, sq_coords)
+    return false unless sq_coords
     sq_contents = board.sq(sq_coords)
-    return [sq_coords] unless my_color?(sq_contents)
+    return sq_coords unless my_color?(sq_contents)
   end
 end
