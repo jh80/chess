@@ -151,4 +151,12 @@ private
     end
     moves
   end
+
+  def traverse_orthogonally_for_moves(board)
+    up_moves = traverse_for_moves(board) { |steps| up(steps)}
+    down_moves = traverse_for_moves(board) { |steps| down(steps)}
+    left_moves = traverse_for_moves(board) { |steps| left(steps)}
+    right_moves = traverse_for_moves(board) { |steps| right(steps)}
+    up_moves + down_moves + left_moves + right_moves
+  end
 end
