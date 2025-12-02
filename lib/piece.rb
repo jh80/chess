@@ -107,28 +107,28 @@ private
     return new_loc
   end
 
-  def nw_diag(shift, location = self.location)
+  def nw_diag(shift, location = self.location, horz_shift = shift)
     n_coord = north(shift, location)
     return false unless n_coord
-    west(shift, n_coord)
+    west(horz_shift, n_coord)
   end
 
-  def ne_diag(shift, location = self.location)
+  def ne_diag(shift, location = self.location, horz_shift = shift)
     n_coord = north(shift, location)
     return false unless n_coord
-    east(shift, n_coord)
+    east(horz_shift, n_coord)
   end
 
-  def sw_diag(shift, location = self.location)
+  def sw_diag(shift, location = self.location, horz_shift = shift)
     s_coord = south(shift, location)
     return false unless s_coord
-    west(shift, s_coord)
+    west(horz_shift, s_coord)
   end
 
-  def se_diag(shift, location = self.location)
+  def se_diag(shift, location = self.location, horz_shift = shift )
     s_coord = south(shift, location)
     return false unless s_coord
-    east(shift, s_coord)
+    east(horz_shift, s_coord)
   end
   
   # Traverse sqs in a direction
