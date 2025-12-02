@@ -12,11 +12,6 @@ class Bishop < Piece
   end
 
   def find_moves(board)
-    ul_moves = traverse_for_moves(board) {|steps| ul_diag(steps)}
-    ur_moves = traverse_for_moves(board) {|steps| ur_diag(steps)}
-    dl_moves = traverse_for_moves(board) {|steps| dl_diag(steps)}
-    dr_moves = traverse_for_moves(board) {|steps| dr_diag(steps)}
-
-    ul_moves + ur_moves + dl_moves + dr_moves
+    traverse_diagonally_for_moves(board)
   end
 end
