@@ -3,6 +3,26 @@
 require_relative '../lib/bishop'
 
 describe Bishop do
+  
+  describe '#legal_move?' do
+    subject(:bishop_legality) {described_class.new('f3', 'white')}
+    let(:board_legality) {instance_double(Board)}
+    before do
+      allow(bishop_legality).to receive(:find_moves).and_return(['e4', 'd5', 'c5', 'b7', 'g4', 'h5', 'g2'])
+    end
+    context 'when purposed move is legal' do
+      it 'returns true' do
+        legal_move = 'd5'
+        expect(bishop_legality.legal_move?(legal_move, board_legality)).to be true
+      end
+    end
+    context 'when purposed move is not allowed' do
+      it 'returns false' do
+        illegal_move = 'f4'
+        expect(bishop_legality.legal_move?(illegal_move, board_legality)).to be false
+      end
+    end
+  end
   describe '#find_moves' do
     subject(:board_moves) {instance_double(Board)}
     before do

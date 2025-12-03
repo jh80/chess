@@ -13,6 +13,11 @@ class Piece
     self.icon
   end
 
+  def legal_move?(move_to, board)
+    moves = find_moves(board)
+    return moves.include?(move_to)
+  end
+
   private  
 
   def on_board?(location)
