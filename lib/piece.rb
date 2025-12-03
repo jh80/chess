@@ -41,9 +41,10 @@ private
   def available_to_me?(board, sq_coords)
     return false unless sq_coords
     sq_contents = board.sq(sq_coords)
-    return sq_coords unless my_color?(sq_contents)
+    return false if my_color?(sq_contents)
+    true
   end
-  
+
 # Find sq coords in a direction
 
   def ul_diag(shift, location = self.location)
