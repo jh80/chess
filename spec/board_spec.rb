@@ -135,7 +135,7 @@ describe Board do
         expect(pawn).not_to receive(:location=).with('d3')
         board_exec_color.execute_move(move, player)       
       end
-      it 'returns false' do
+      it 'returns :not_your_piece' do
         expect(board_exec_color.execute_move(move, player)).to eql(:not_your_piece)
       end
     end
@@ -166,7 +166,7 @@ describe Board do
           move_from = move[0]
           expect { board_exec_nob.execute_move(move, player) }.not_to change { board_exec_nob.squares[move_from[0]][move_from[1]].location }
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
@@ -180,7 +180,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
@@ -198,7 +198,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
@@ -216,7 +216,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end        
       end
@@ -234,7 +234,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end           
       end
@@ -252,7 +252,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end           
       end
@@ -270,7 +270,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :improper_format' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end
@@ -288,7 +288,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :improper_format' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end
@@ -303,7 +303,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :improper_format' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end  
@@ -343,7 +343,7 @@ describe Board do
         expect(pawn).not_to receive(:location=)
         board_exec_no_piece.execute_move(move, player)
       end
-      it 'returns false' do
+      it 'returns :not_your_piece' do
         expect(board_exec_no_piece.execute_move(move, player)).to eql(:not_your_piece)
       end
     end
@@ -428,7 +428,7 @@ describe Board do
           expect(pawn_g).not_to receive(:location=)
           board_exec_my_piece.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :no_taking_your_piece' do
           expect(board_exec_my_piece.execute_move(move, player)).to eql(:no_taking_your_piece)
         end
       end
