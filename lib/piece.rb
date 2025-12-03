@@ -13,7 +13,12 @@ class Piece
     self.icon
   end
 
-private  
+  def legal_move?(move_to, board)
+    moves = find_moves(board)
+    return moves.include?(move_to)
+  end
+
+  private  
 
   def on_board?(location)
     /^[a-h][1-8]$/i.match?(location)

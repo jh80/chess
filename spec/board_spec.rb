@@ -57,6 +57,8 @@ describe Board do
           })
         allow(pawn_a).to receive(:location=)
         allow(pawn_g).to receive(:location=)
+        allow(pawn_a).to receive(:legal_move?).and_return(true)
+        allow(pawn_g).to receive(:legal_move?).and_return(true)
       end
 
       context 'when coordinates are lowercase' do
@@ -133,7 +135,7 @@ describe Board do
         expect(pawn).not_to receive(:location=).with('d3')
         board_exec_color.execute_move(move, player)       
       end
-      it 'returns false' do
+      it 'returns :not_your_piece' do
         expect(board_exec_color.execute_move(move, player)).to eql(:not_your_piece)
       end
     end
@@ -164,7 +166,7 @@ describe Board do
           move_from = move[0]
           expect { board_exec_nob.execute_move(move, player) }.not_to change { board_exec_nob.squares[move_from[0]][move_from[1]].location }
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
@@ -178,7 +180,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
@@ -196,7 +198,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end
       end
@@ -214,7 +216,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end        
       end
@@ -232,7 +234,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end           
       end
@@ -250,7 +252,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :not_on_board' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:not_on_board)
         end           
       end
@@ -268,7 +270,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :improper_format' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end
@@ -286,7 +288,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :improper_format' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end
@@ -301,7 +303,7 @@ describe Board do
           expect(pawn).not_to receive(:location=)
           board_exec_nob.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :improper_format' do
           expect(board_exec_nob.execute_move(move, player)).to eql(:improper_format)
         end           
       end  
@@ -341,7 +343,7 @@ describe Board do
         expect(pawn).not_to receive(:location=)
         board_exec_no_piece.execute_move(move, player)
       end
-      it 'returns false' do
+      it 'returns :not_your_piece' do
         expect(board_exec_no_piece.execute_move(move, player)).to eql(:not_your_piece)
       end
     end
@@ -365,6 +367,7 @@ describe Board do
             })
           allow(pawn_f).to receive(:location=)
           allow(pawn_g).to receive(:location=)
+          allow(pawn_g).to receive(:legal_move?).and_return(true)
         end
         it 'makes move-from sq blank' do
           move_from_col = move[0][0]
@@ -425,10 +428,46 @@ describe Board do
           expect(pawn_g).not_to receive(:location=)
           board_exec_my_piece.execute_move(move, player)
         end
-        it 'returns false' do
+        it 'returns :no_taking_your_piece' do
           expect(board_exec_my_piece.execute_move(move, player)).to eql(:no_taking_your_piece)
         end
       end
+    end
+    context 'when move-to is not accessible by move-from piece' do
+      subject(:board_unavailable_move) {described_class.new}
+      context 'when player is white, and piece is starting sq knight' do
+        let(:player_unav_move) {instance_double(Player, color: 'white')}
+        it 'returns :move_not_accessible_to_piece' do
+          not_available_move = ['g1', 'h4']
+          expect(board_unavailable_move.execute_move(not_available_move, player_unav_move)).to eql(:move_not_accessible_to_piece)
+        end        
+      end
+      context 'when player is black, and piece is starting sq knight' do
+        let(:player_unav_move) {instance_double(Player, color: 'black')}
+        it 'returns :move_not_accessible_to_piece' do
+          not_available_move = ['g8', 'h4']
+          expect(board_unavailable_move.execute_move(not_available_move, player_unav_move)).to eql(:move_not_accessible_to_piece)
+        end        
+      end
+
+    end
+    context 'when move-to is accessible by move-from piece' do
+      subject(:board_available_move) {described_class.new}
+      context 'when player is white, and piece is starting sq knight' do
+        let(:player_av_move) {instance_double(Player, color: 'white')}
+        it 'returns 0' do
+          available_move = ['g1', 'h3']
+          expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
+        end        
+      end
+      context 'when player is black and piece is starting sq pawn' do
+        let(:player_av_move) {instance_double(Player, color: 'black')}
+        it 'returns 0' do
+          available_move = ['b7', 'b5']
+          expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
+        end        
+      end
+
     end
   end
 
@@ -465,4 +504,3 @@ describe Board do
     end
   end
 end
-    

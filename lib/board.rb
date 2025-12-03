@@ -42,6 +42,9 @@ class Board
     return :not_your_piece unless holds_players_piece?(move_from, player)
     return :no_taking_your_piece if holds_players_piece?(move_to, player)
 
+    # Check that this is a move available to this piece
+    return :move_not_accessible_to_piece unless sq(move_from).legal_move?(move_to, self)
+
     update_for_move(move_from, move_to)
 
     return 0

@@ -12,7 +12,7 @@ class Player
       HEREDOC
       not_on_board: <<~HEREDOC,
       The coordinates you entered don\'t exist on the board.
-      x-axis is a-h, y-axis is 1-0.
+      x-axis is a-h, y-axis is 1-9.
       Try again.
       HEREDOC
       not_your_piece: <<~HEREDOC,
@@ -22,6 +22,10 @@ class Player
       HEREDOC
       no_taking_your_piece: <<~HEREDOC,
       You can\'t move to a spot containing one of your own pieces.
+      Try again.
+      HEREDOC
+      move_not_accessible_to_piece: <<~HEREDOC,
+      That is not a legal move for that piece.
       Try again.
       HEREDOC
     }
