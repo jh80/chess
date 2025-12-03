@@ -37,6 +37,14 @@ private
     false
   end
 
+  # Does not distinguish between opponent sq and open sq
+  def available_to_me?(board, sq_coords)
+    return false unless sq_coords
+    sq_contents = board.sq(sq_coords)
+    return false if my_color?(sq_contents)
+    true
+  end
+
 # Find sq coords in a direction
 
   def ul_diag(shift, location = self.location)
@@ -107,28 +115,28 @@ private
     return new_loc
   end
 
-  def nw_diag(shift, location = self.location)
+  def nw_diag(shift, location = self.location, horz_shift = shift)
     n_coord = north(shift, location)
     return false unless n_coord
-    west(shift, n_coord)
+    west(horz_shift, n_coord)
   end
 
-  def ne_diag(shift, location = self.location)
+  def ne_diag(shift, location = self.location, horz_shift = shift)
     n_coord = north(shift, location)
     return false unless n_coord
-    east(shift, n_coord)
+    east(horz_shift, n_coord)
   end
 
-  def sw_diag(shift, location = self.location)
+  def sw_diag(shift, location = self.location, horz_shift = shift)
     s_coord = south(shift, location)
     return false unless s_coord
-    west(shift, s_coord)
+    west(horz_shift, s_coord)
   end
 
-  def se_diag(shift, location = self.location)
+  def se_diag(shift, location = self.location, horz_shift = shift )
     s_coord = south(shift, location)
     return false unless s_coord
-    east(shift, s_coord)
+    east(horz_shift, s_coord)
   end
   
   # Traverse sqs in a direction
@@ -150,5 +158,22 @@ private
       end
     end
     moves
+  end
+
+  def traverse_orthogonally_for_moves(board)
+    up_moves = traverse_for_moves(board) { |steps| up(steps)}
+    down_moves = traverse_for_moves(board) { |steps| down(steps)}
+    left_moves = traverse_for_moves(board) { |steps| left(steps)}
+    right_moves = traverse_for_moves(board) { |steps| right(steps)}
+    up_moves + down_moves + left_moves + right_moves
+  end
+
+  def traverse_diagonally_for_moves(board)
+    ul_moves = traverse_for_moves(board) {|steps| ul_diag(steps)}
+    ur_moves = traverse_for_moves(board) {|steps| ur_diag(steps)}
+    dl_moves = traverse_for_moves(board) {|steps| dl_diag(steps)}
+    dr_moves = traverse_for_moves(board) {|steps| dr_diag(steps)}
+
+    ul_moves + ur_moves + dl_moves + dr_moves
   end
 end
