@@ -24,6 +24,10 @@ class Player
       You can\'t move to a spot containing one of your own pieces.
       Try again.
       HEREDOC
+      move_not_accessible_to_piece: <<~HEREDOC,
+      That is not a legal move for that piece.
+      Try again.
+      HEREDOC
     }
   end
 
