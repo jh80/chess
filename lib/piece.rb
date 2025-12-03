@@ -13,7 +13,7 @@ class Piece
     self.icon
   end
 
-private  
+  private  
 
   def on_board?(location)
     /^[a-h][1-8]$/i.match?(location)
