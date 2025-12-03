@@ -57,6 +57,8 @@ describe Board do
           })
         allow(pawn_a).to receive(:location=)
         allow(pawn_g).to receive(:location=)
+        allow(pawn_a).to receive(:legal_move?).and_return(true)
+        allow(pawn_g).to receive(:legal_move?).and_return(true)
       end
 
       context 'when coordinates are lowercase' do
@@ -365,6 +367,7 @@ describe Board do
             })
           allow(pawn_f).to receive(:location=)
           allow(pawn_g).to receive(:location=)
+          allow(pawn_g).to receive(:legal_move?).and_return(true)
         end
         it 'makes move-from sq blank' do
           move_from_col = move[0][0]
@@ -430,6 +433,42 @@ describe Board do
         end
       end
     end
+    context 'when move-to is not accessible by move-from piece' do
+      subject(:board_unavailable_move) {described_class.new}
+      context 'when player is white, and piece is starting sq knight' do
+        let(:player_unav_move) {instance_double(Player, color: 'white')}
+        it 'returns :move_not_accessible_to_piece' do
+          not_available_move = ['g1', 'h4']
+          expect(board_unavailable_move.execute_move(not_available_move, player_unav_move)).to eql(:move_not_accessible_to_piece)
+        end        
+      end
+      context 'when player is black, and piece is starting sq knight' do
+        let(:player_unav_move) {instance_double(Player, color: 'black')}
+        it 'returns :move_not_accessible_to_piece' do
+          not_available_move = ['g8', 'h4']
+          expect(board_unavailable_move.execute_move(not_available_move, player_unav_move)).to eql(:move_not_accessible_to_piece)
+        end        
+      end
+
+    end
+    context 'when move-to is accessible by move-from piece' do
+      subject(:board_available_move) {described_class.new}
+      context 'when player is white, and piece is starting sq knight' do
+        let(:player_av_move) {instance_double(Player, color: 'white')}
+        it 'returns 0' do
+          available_move = ['g1', 'h3']
+          expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
+        end        
+      end
+      context 'when player is black and piece is starting sq pawn' do
+        let(:player_av_move) {instance_double(Player, color: 'black')}
+        it 'returns 0' do
+          available_move = ['b7', 'b5']
+          expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
+        end        
+      end
+
+    end
   end
 
   describe '#sq' do
@@ -465,4 +504,3 @@ describe Board do
     end
   end
 end
-    
