@@ -13,7 +13,7 @@ class King < Piece
 
   def find_moves(board)
     directions = [north(1), ne_diag(1), nw_diag(1), east(1), west(1), se_diag(1), sw_diag(1), south(1)]
-    # for each direction, add the resulting move if it is legal
+    # for each direction, add the resulting move if it is exists/not holding same player's piece
     directions.reduce([]) do |moves, directional_coords| 
       moves << directional_coords if available_to_me?(board, directional_coords)
       moves
