@@ -12,15 +12,14 @@ class Knight < Piece
   end
 
   def find_moves(board)
-    moves = []
-    moves << nw_diag(1, location, 2) if available_to_me?(board, nw_diag(1, location, 2))
-    moves << nw_diag(2, location, 1) if available_to_me?(board, nw_diag(2, location, 1))
-    moves << ne_diag(1, location, 2) if available_to_me?(board, ne_diag(1, location, 2))
-    moves << ne_diag(2, location, 1) if available_to_me?(board, ne_diag(2, location, 1))
-    moves << sw_diag(1, location, 2) if available_to_me?(board, sw_diag(1, location, 2))
-    moves << sw_diag(2, location, 1) if available_to_me?(board, sw_diag(2, location, 1))
-    moves << se_diag(1, location, 2) if available_to_me?(board, se_diag(1, location, 2))
-    moves << se_diag(2, location, 1) if available_to_me?(board, se_diag(2, location, 1))
-    moves
+    directions = [
+      nw_diag(1, location, 2), nw_diag(2, location, 1), ne_diag(1, location, 2), ne_diag(2, location, 1), 
+      sw_diag(1, location, 2), sw_diag(2, location, 1), se_diag(1, location, 2), se_diag(2, location, 1)
+    ]
+    # for each direction, add the resulting move if it is exists/not holding same player's piece
+    directions.reduce([]) do |moves, directional_coords|
+      moves << directional_coords if available_to_me?(board, directional_coords)
+      moves
+    end
   end
 end
