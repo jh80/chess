@@ -11,17 +11,19 @@ require_relative './pawn'
 require_relative './player'
 
 class Board
-  attr_reader :squares
+  attr_reader :squares, :in_play_black, :in_play_white
   def initialize
+    @in_play_black = []
+    @in_play_white = []
     @squares = { 
-    'a' => {'1' => Rook.new('a1', 'white'), '2' => Pawn.new('a2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('a7', 'black'), '8' => Rook.new('a8', 'black')},
-    'b' => {'1' => Knight.new('b1', 'white'), '2' => Pawn.new('b2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('b7', 'black'), '8' => Knight.new('b8', 'black')},
-    'c' => {'1' => Bishop.new('c1', 'white'), '2' => Pawn.new('c2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('c7', 'black'), '8' => Bishop.new('c8', 'black')},
-    'd' => {'1' => Queen.new('d1', 'white'), '2' => Pawn.new('d2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('d7', 'black'), '8' => Queen.new('d8', 'black')},
-    'e' => {'1' => King.new('e1', 'white'), '2' => Pawn.new('e2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('e7', 'black'), '8' => King.new('e8', 'black')},
-    'f' => {'1' => Bishop.new('f1', 'white'), '2' => Pawn.new('f2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('f7', 'black'), '8' => Bishop.new('f8', 'black')},
-    'g' => {'1' => Knight.new('g1', 'white'), '2' => Pawn.new('g2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => Pawn.new('g7', 'black'), '8' => Knight.new('g8', 'black')},
-    'h' => {'1' => Rook.new('h1', 'white'), '2' => Pawn.new('h2', 'white'), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' =>  Pawn.new('h7', 'black'), '8' => Rook.new('h8', 'black')},
+    'a' => {'1' => track_in_play(Rook.new('a1', 'white')), '2' => track_in_play(Pawn.new('a2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('a7', 'black')), '8' => track_in_play(Rook.new('a8', 'black'))},
+    'b' => {'1' => track_in_play(Knight.new('b1', 'white')), '2' => track_in_play(Pawn.new('b2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('b7', 'black')), '8' => track_in_play(Knight.new('b8', 'black'))},
+    'c' => {'1' => track_in_play(Bishop.new('c1', 'white')), '2' => track_in_play(Pawn.new('c2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('c7', 'black')), '8' => track_in_play(Bishop.new('c8', 'black'))},
+    'd' => {'1' => track_in_play(Queen.new('d1', 'white')), '2' => track_in_play(Pawn.new('d2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('d7', 'black')), '8' => track_in_play(Queen.new('d8', 'black'))},
+    'e' => {'1' => track_in_play(King.new('e1', 'white')), '2' => track_in_play(Pawn.new('e2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('e7', 'black')), '8' => track_in_play(King.new('e8', 'black'))},
+    'f' => {'1' => track_in_play(Bishop.new('f1', 'white')), '2' => track_in_play(Pawn.new('f2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('f7', 'black')), '8' => track_in_play(Bishop.new('f8', 'black'))},
+    'g' => {'1' => track_in_play(Knight.new('g1', 'white')), '2' => track_in_play(Pawn.new('g2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('g7', 'black')), '8' => track_in_play(Knight.new('g8', 'black'))},
+    'h' => {'1' => track_in_play(Rook.new('h1', 'white')), '2' => track_in_play(Pawn.new('h2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' =>  track_in_play(Pawn.new('h7', 'black')), '8' => track_in_play(Rook.new('h8', 'black'))},
     }
     @messages = { turn_prompt: ' to move, enter your move:'
     }
@@ -65,6 +67,17 @@ class Board
 
   private
   
+  # Add to in_play variables
+  def track_in_play(piece)
+    # This method is used to return the created Piece instance and add it to in_play-s
+    if piece.color == 'black'
+      @in_play_black << piece
+    else
+      @in_play_white << piece
+    end
+    piece
+  end
+
   # Changing values to create move methods
   def update_move_to_sq(move_from, move_to)
     @squares[move_to[0]][move_to[1]] = @squares[move_from[0]][move_from[1]]
