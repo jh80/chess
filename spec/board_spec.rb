@@ -386,7 +386,12 @@ describe Board do
         it 'sends message to piece originally in move-to become nil' do
           expect(pawn_f).to receive(:location=).with(nil)
           board_exec_take.execute_move(move, player)
-        end        
+        end  
+        
+        it 'takes piece out of correct color in_play_[color] variable' do
+          expect(board_exec_take).to receive(:untrack_out_of_play).with(pawn_f)
+          board_exec_take.execute_move(move, player)
+        end
       end
       context 'when the piece is your own piece' do
         subject(:board_exec_my_piece) {described_class.new}

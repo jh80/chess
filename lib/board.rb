@@ -11,7 +11,8 @@ require_relative './pawn'
 require_relative './player'
 
 class Board
-  attr_reader :squares, :in_play_black, :in_play_white
+  attr_reader :squares
+  attr_accessor :in_play_black, :in_play_white
   def initialize
     @in_play_black = []
     @in_play_white = []
@@ -96,9 +97,18 @@ class Board
   end
 
   def take_piece(taken_piece_coords)
-    @squares[taken_piece_coords[0]][taken_piece_coords[1]].location = nil
+    piece = sq(taken_piece_coords)
+    piece.location = nil
+    untrack_out_of_play(piece)
   end
 
+  def untrack_out_of_play(piece)
+    if piece.color == 'black'
+      @in_play_black = self.in_play_black
+    else
+      @in_play_white.delete(piece)
+    end
+  end
   # Check move can and should happen methods
   def holds_players_piece?(move_from, player)
     return false if @squares[move_from[0]][move_from[1]] == ' '
