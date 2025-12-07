@@ -28,6 +28,8 @@ class Board
     }
     @messages = { turn_prompt: ' to move, enter your move:'
     }
+    @white_king = @squares[e][1]
+    @black_king = @squares[e][8]
   end
 
   def get_move(player)
