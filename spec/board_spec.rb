@@ -508,4 +508,171 @@ describe Board do
       end
     end
   end
+  describe '#in_check?' do
+    subject(:board_check) {described_class.new}
+    context 'when black is in check, but not white' do
+      let(:a2_w_pawn) {instance_double(Pawn, color: 'white', location: 'a2', find_moves: ['a3'])}
+      let(:b2_w_pawn) {instance_double(Pawn, color: 'white', location: 'b2', find_moves: ['b3'])}
+      let(:c2_w_pawn) {instance_double(Pawn, color: 'white', location: 'c2', find_moves: ['c3'])}
+      let(:d2_w_pawn) {instance_double(Pawn, color: 'white', location: 'd2', find_moves: ['d3'])}
+      let(:e2_w_pawn) {instance_double(Pawn, color: 'white', location: 'e2', find_moves: ['e3'])}
+      let(:f2_w_pawn) {instance_double(Pawn, color: 'white', location: 'f2', find_moves: ['f3'])}
+      let(:g3_w_pawn) {instance_double(Pawn, color: 'white', location: 'g3', find_moves: ['g4'])}
+      let(:h2_w_pawn) {instance_double(Pawn, color: 'white', location: 'h2', find_moves: ['h3'])}
+      let(:a1_w_rook) {instance_double(Rook, color: 'white', location: 'a1', find_moves: [])}
+      let(:b1_w_knight) {instance_double(Knight, color: 'white', location: 'b1', find_moves: ['a3', 'c3'])}
+      let(:c1_w_bishop) {instance_double(Bishop, color: 'white', location: 'c1', find_moves: [])}
+      let(:d1_w_queen) {instance_double(Queen, color: 'white', location: 'd1', find_moves: [])}
+      let(:e1_w_king) {instance_double(King, color: 'white', location: 'e1', find_moves: ['f1'])}
+      let(:g1_w_knight) {instance_double(Knight, color: 'white', location: 'g1', find_moves: ['f3', 'h3'])}
+      let(:h1_w_rook) {instance_double(Rook, color: 'white', location: 'h1', find_moves: [])}
+      let(:h5_w_bishop) {instance_double(Bishop, color: 'white', location: 'h5', find_moves: ['f3', 'g4', 'g6', 'f7', 'e8'])}
+
+      let(:a5_b_pawn) {instance_double(Pawn, color: 'black', location: 'a5', find_moves: ['a4'])}
+      let(:b7_b_pawn) {instance_double(Pawn, color: 'black', location: 'b7', find_moves: ['b6'])}
+      let(:c7_b_pawn) {instance_double(Pawn, color: 'black', location: 'c7', find_moves: [])}
+      let(:d7_b_pawn) {instance_double(Pawn, color: 'black', location: 'd7', find_moves: ['d6'])}
+      let(:e5_b_pawn) {instance_double(Pawn, color: 'black', location: 'e5', find_moves: ['e4'])}
+      let(:f6_b_pawn) {instance_double(Pawn, color: 'black', location: 'f6', find_moves: ['f5'])}
+      let(:g7_b_pawn) {instance_double(Pawn, color: 'black', location: 'g7', find_moves: ['g6'])}
+      let(:h7_b_pawn) {instance_double(Pawn, color: 'black', location: 'h7', find_moves: ['h6'])}
+      let(:a8_b_rook) {instance_double(Rook, color: 'black', location: 'a1', find_moves: ['a7', 'a6'])}
+      let(:c6_b_knight) {instance_double(Knight, color: 'black', location: 'c6', find_moves: ['b4', 'd4', 'e7', 'b8', 'a7'])}
+      let(:c8_b_bishop) {instance_double(Bishop, color: 'black', location: 'c8', find_moves: [])}
+      let(:d8_b_queen) {instance_double(Queen, color: 'black', location: 'd8', find_moves: ['e7'])}
+      let(:e8_b_king) {instance_double(King, color: 'black', location: 'e8', find_moves: ['e7', 'f7'])}
+      let(:g8_b_knight) {instance_double(Knight, color: 'black', location: 'g8', find_moves: ['e7', 'h6'])}
+      let(:h8_b_rook) {instance_double(Rook, color: 'black', location: 'h8', find_moves: [])}
+      let(:f8_b_bishop) {instance_double(Bishop, color: 'black', location: 'f8', find_moves: ['e7', 'd6', 'c5', 'b4', 'a3'])}
+      before do
+        board_check.instance_variable_set(:@squares, {
+          'a' => {'1' => a1_w_rook, '2' => a2_w_pawn, '3' => ' ', '4' => ' ', '5' => a5_b_pawn, '6' => ' ', '7' => ' ', '8' => a8_b_rook},
+          'b' => {'1' => b1_w_knight, '2' => b2_w_pawn, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => b7_b_pawn, '8' => ' '},
+          'c' => {'1' => c1_w_bishop, '2' => c2_w_pawn, '3' => ' ', '4' => ' ', '5' => ' ', '6' => c6_b_knight, '7' => c7_b_pawn, '8' => c8_b_bishop},
+          'd' => {'1' => d1_w_queen, '2' => d2_w_pawn, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => d7_b_pawn, '8' => d8_b_queen},
+          'e' => {'1' => e1_w_king, '2' => e2_w_pawn, '3' => ' ', '4' => ' ', '5' => e5_b_pawn, '6' => ' ', '7' => ' ', '8' => e8_b_king},
+          'f' => {'1' => ' ', '2' => f2_w_pawn, '3' => ' ', '4' => ' ', '5' => ' ', '6' => f6_b_pawn, '7' => ' ', '8' => f8_b_bishop},
+          'g' => {'1' => g1_w_knight, '2' => ' ', '3' => g3_w_pawn, '4' => ' ', '5' => ' ', '6' => ' ', '7' => g7_b_pawn, '8' => g8_b_knight},
+          'h' => {'1' => h1_w_rook, '2' => h2_w_pawn, '3' => ' ', '4' => ' ', '5' => h5_w_bishop, '6' => ' ', '7' => h7_b_pawn, '8' => h8_b_rook},
+          })
+
+        board_check.instance_variable_set(:@in_play_black, [
+          a5_b_pawn, b7_b_pawn, c7_b_pawn, d7_b_pawn,
+          e5_b_pawn, f6_b_pawn, g7_b_pawn, h7_b_pawn,
+          a8_b_rook, c6_b_knight, c8_b_bishop, d8_b_queen,
+          e8_b_king, g8_b_knight, h8_b_rook, f8_b_bishop
+        ])
+        board_check.instance_variable_set(:@in_play_white, [
+          a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
+          e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
+          a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
+          e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
+        ])
+      end
+      context 'when checking if black is in check' do
+        it 'returns true' do
+          expect(board_check.in_check?('black')).to be true
+        end
+        it 'does not change the board' do
+          expect {board_check.in_check?('black')}.not_to change {board_check.squares}
+        end
+      end
+      context 'when checking if white is in check' do
+        it 'returns false' do
+          expect(board_check.in_check?('white')).to be false
+        end
+        it 'does not change the board' do
+          expect {board_check.in_check?('white')}.not_to change {board_check.squares}
+        end
+      end
+    end
+    context 'when white is in check, but not black' do
+      let(:g6_b_queen) {instance_double(Queen, color: 'black', location: 'g6', find_moves: ['g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'h5', 'h7', 'f7'])}
+      let(:e6_b_king) {instance_double(King, color: 'black', location: 'e6', find_moves: ['e5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])}
+      let(:f5_b_rook) {instance_double(Rook, color: 'black', location: 'f5', find_moves: ['f3', 'f4', 'f6', 'f7', 'f8', 'a5', 'b5', 'c5', 'd5', 'e5', 'g5', 'h5'])}
+      let(:c6_b_bishop) {instance_double(Bishop, color: 'black', location: 'c6', find_moves: ['a4', 'b5', 'd7', 'e8', 'd5', 'b7', 'b8'])}      
+
+      let(:e4_w_pawn) {instance_double(Pawn, color: 'white', location: 'e4', find_moves: ['e5', 'f5'])}
+      let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
+      let(:e3_w_rook) {instance_double(Rook, color: 'white', location: 'e3', find_moves: ['e1', 'e2', 'a3', 'b3', 'c3', 'd3'])}
+      before do
+        board_check.instance_variable_set(:@squares, {
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => c6_b_bishop, '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => e3_w_rook, '4' => e4_w_pawn, '5' => ' ', '6' => e6_b_king, '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => f3_w_king, '4' => ' ', '5' => f5_b_rook, '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => g6_b_queen, '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+
+        board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop])
+        board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, e3_w_rook])
+
+        board_check.instance_variable_set(:@black_king, e6_b_king)
+        board_check.instance_variable_set(:@white_king, f3_w_king)
+      end
+      context 'when checking white' do
+        it 'returns true' do
+          expect(board_check.in_check?('white')).to be true
+        end
+        it 'does not change the board' do
+          expect { board_check.in_check?('white') }.not_to change { board_check.squares }
+        end        
+      end
+      context 'when checking black' do
+        it 'returns false' do
+          expect(board_check.in_check?('black')).to be false
+        end
+        it 'does not change the board' do
+          expect{board_check.in_check?('black')}.not_to change {board_check.squares}
+        end           
+      end
+    end
+    context 'when no one is in check' do
+      let(:g6_b_queen) {instance_double(Queen, color: 'black', location: 'g6', find_moves: ['g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'h5', 'h7', 'f7'])}
+      let(:e6_b_king) {instance_double(King, color: 'black', location: 'e6', find_moves: ['e5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])}
+      let(:g5_b_rook) {instance_double(Rook, color: 'black', location: 'g5', find_moves: ['g1', 'g2', 'g3', 'g4', 'a5', 'b5', 'c5', 'd5', 'e5', 'g5', 'h5'])}
+      let(:c6_b_bishop) {instance_double(Bishop, color: 'black', location: 'c6', find_moves: ['a4', 'b5', 'd7', 'e8', 'd5', 'b7', 'b8'])}      
+
+      let(:e4_w_pawn) {instance_double(Pawn, color: 'white', location: 'e4', find_moves: ['e5', 'f5'])}
+      let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
+      let(:e3_w_rook) {instance_double(Rook, color: 'white', location: 'e3', find_moves: ['e1', 'e2', 'a3', 'b3', 'c3', 'd3'])}
+      before do
+        board_check.instance_variable_set(:@squares, {
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => c6_b_bishop, '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => e3_w_rook, '4' => e4_w_pawn, '5' => ' ', '6' => e6_b_king, '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => f3_w_king, '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => g5_b_rook, '6' => g6_b_queen, '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+
+        board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, g5_b_rook, c6_b_bishop])
+        board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, e3_w_rook])
+
+        board_check.instance_variable_set(:@black_king, e6_b_king)
+        board_check.instance_variable_set(:@white_king, f3_w_king)
+      end
+      context 'when checking for white' do
+        it 'returns false' do
+          expect(board_check.in_check?('white')).to be false
+        end
+        it 'does not change the board' do
+          expect {board_check.in_check?('white')}.not_to change {board_check.squares}
+        end
+      end
+      context 'when checking for black' do
+        it 'returns false' do
+          expect(board_check.in_check?('black')).to be false
+        end
+        it 'does not change the board' do
+          expect {board_check.in_check?('black')}.not_to change {board_check.squares}
+        end
+      end      
+    end
+  end
 end
