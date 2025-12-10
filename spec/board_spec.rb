@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../lib/board'
+require_relative '../lib/filtered_board'
 describe Board do
   describe '#get_move' do
     subject(:board_move) { described_class.new }
@@ -576,6 +577,44 @@ describe Board do
         it 'does not change the board' do
           expect {board_check.in_check?('black')}.not_to change {board_check.squares}
         end
+        context 'when checking for after a theoretical black king move out of check' do
+          let(:e8e7_filtered_board) {instance_double(FilteredBoard)}
+          before do
+            # This return is actually the same as the regular board since the bishop can move to 'e8' whether or not the king is there
+            allow(h5_w_bishop).to receive(:find_moves).with(e8e7_filtered_board).and_return(['f3', 'g4', 'g6', 'f7', 'e8'])
+          end
+          it 'returns false' do
+            expect(board_check.in_check?('black', e8e7_filtered_board)).to be false
+          end
+          it 'does not change the board' do
+            expect {board_check.in_check?('black', e8e7_filtered_board)}.not_to change {board_check.squares}
+          end          
+        end
+        context 'when checking for after a theoretical black king move that keeps black in check' do
+          let(:e8f7_filtered_board) {instance_double(FilteredBoard)}
+          before do
+            allow(h5_w_bishop).to receive(:find_moves).with(e8f7_filtered_board).and_return(['f3', 'g4', 'g6', 'f7'])
+          end
+          it 'returns true' do
+            expect(board_check.in_check?('black', e8f7_filtered_board)).to be true
+          end
+          it 'does not change the board' do
+            expect {board_check.in_check?('black', e8f7_filtered_board)}.not_to change {board_check.squares}
+          end
+        end
+        context 'when checking for a theoretical pawn block out of check' do
+          let(:g7g6_filtered_board) {instance_double(FilteredBoard)}
+          before do
+            allow(h5_w_bishop).to receive(:find_moves).with(g7g6_filtered_board).and_return(['f3', 'g4', 'g6'])
+          end
+          it 'returns false' do
+            expect(board_check.in_check?('black', g7g6_filtered_board)).to be false
+          end
+          it 'does not change the board' do
+            expect {board_check.in_check?('black', g7g6_filtered_board)}.not_to change {board_check.squares}
+          end
+        end
+        context 'when checking for a theoretical pawn move that keeps in chekc'
       end
       context 'when checking if white is in check' do
         it 'returns false' do
@@ -587,28 +626,28 @@ describe Board do
       end
     end
     context 'when white is in check, but not black' do
-      let(:g6_b_queen) {instance_double(Queen, color: 'black', location: 'g6', find_moves: ['g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'h5', 'h7', 'f7'])}
+      let(:g6_b_queen) {instance_double(Queen, color: 'black', location: 'g6', find_moves: ['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'h5', 'h7', 'f7', 'e8'])}
       let(:e6_b_king) {instance_double(King, color: 'black', location: 'e6', find_moves: ['e5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])}
       let(:f5_b_rook) {instance_double(Rook, color: 'black', location: 'f5', find_moves: ['f3', 'f4', 'f6', 'f7', 'f8', 'a5', 'b5', 'c5', 'd5', 'e5', 'g5', 'h5'])}
-      let(:c6_b_bishop) {instance_double(Bishop, color: 'black', location: 'c6', find_moves: ['a4', 'b5', 'd7', 'e8', 'd5', 'b7', 'b8'])}      
+      let(:c6_b_bishop) {instance_double(Bishop, color: 'black', location: 'c6', find_moves: ['a4', 'b5', 'd7', 'e8', 'd5', 'b7', 'a8'])}      
 
       let(:e4_w_pawn) {instance_double(Pawn, color: 'white', location: 'e4', find_moves: ['e5', 'f5'])}
       let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
-      let(:e3_w_rook) {instance_double(Rook, color: 'white', location: 'e3', find_moves: ['e1', 'e2', 'a3', 'b3', 'c3', 'd3'])}
+      let(:a5_w_rook) {instance_double(Rook, color: 'white', location: 'a5', find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a5', 'b5', 'c5', 'd5', 'e5', 'f5'])}
       before do
         board_check.instance_variable_set(:@squares, {
-          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => a5_w_rook, '6' => ' ', '7' => ' ', '8' => ' '},
           'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => c6_b_bishop, '7' => ' ', '8' => ' '},
           'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-          'e' => {'1' => ' ', '2' => ' ', '3' => e3_w_rook, '4' => e4_w_pawn, '5' => ' ', '6' => e6_b_king, '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => e4_w_pawn, '5' => ' ', '6' => e6_b_king, '7' => ' ', '8' => ' '},
           'f' => {'1' => ' ', '2' => ' ', '3' => f3_w_king, '4' => ' ', '5' => f5_b_rook, '6' => ' ', '7' => ' ', '8' => ' '},
           'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => g6_b_queen, '7' => ' ', '8' => ' '},
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
 
         board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop])
-        board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, e3_w_rook])
+        board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, a5_w_rook])
 
         board_check.instance_variable_set(:@black_king, e6_b_king)
         board_check.instance_variable_set(:@white_king, f3_w_king)
@@ -619,7 +658,34 @@ describe Board do
         end
         it 'does not change the board' do
           expect { board_check.in_check?('white') }.not_to change { board_check.squares }
-        end        
+        end
+        context 'when theoretical white taker rook moves white out of check' do
+          let(:a5_f5_filtered_board) {instance_double(FilteredBoard)}
+          before do
+            allow(e6_b_king).to receive(:find_moves).with(a5_f5_filtered_board).and_return(['e5', 'f5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])
+            allow(g6_b_queen).to receive(:find_moves).with(a5_f5_filtered_board).and_return(['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'f5', 'h5', 'h7', 'f7', 'e8'])
+          end
+          it 'returns false' do
+            expect(board_check.in_check?('white', a5_f5_filtered_board)).to be false
+          end
+          it 'does not change board' do
+            expect {board_check.in_check?('white', a5_f5_filtered_board)}.not_to change {board_check.squares}
+          end
+        end
+        context 'when theoretical white taker pawn moves and keeps in check' do
+          let(:e4_f5_filtered_board) {instance_double(FilteredBoard)}
+          before do
+            allow(e6_b_king).to receive(:find_moves).with(e4_f5_filtered_board).and_return(['e5', 'f5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])
+            allow(g6_b_queen).to receive(:find_moves).with(e4_f5_filtered_board).and_return(['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'f5', 'h5', 'h7', 'f7', 'e8'])
+            allow(c6_b_bishop).to receive(:find_moves).with(e4_f5_filtered_board).and_return(['a4', 'b5', 'd7', 'e8', 'f3', 'e4', 'd5', 'b7', 'a8'])
+          end
+          it 'returns true' do
+            expect(board_check.in_check?('white', e4_f5_filtered_board)).to be true
+          end
+          it 'does not change the board' do
+            expect {board_check.in_check?('white', e4_f5_filtered_board)}.not_to change {board_check.squares}
+          end
+        end
       end
       context 'when checking black' do
         it 'returns false' do

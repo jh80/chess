@@ -68,11 +68,12 @@ class Board
     squares[location[0]][location[1]]
   end
 
-  def in_check?(player_color)
+  def in_check?(player_color, mock_board = false)
+    board = mock_board ? mock_board : self
     in_play_opponents = 'black' == player_color ? @in_play_white : @in_play_black
     player_king = 'black' == player_color ? @black_king : @white_king
     in_play_opponents.each do |opponent_piece|
-      moves = opponent_piece.find_moves(self)
+      moves = opponent_piece.find_moves(board)
       moves.each do |move|
         return true if move == player_king.location
       end
