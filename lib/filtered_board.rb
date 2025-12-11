@@ -32,9 +32,7 @@ class FilteredBoard
   def in_play_black
     taken = @board.sq(@override_to)
     if taken != ' ' && taken.color == 'black'
-      @board.in_play_black.select do |piece|
-        piece != taken
-      end
+      @board.in_play_black - [taken]
     else
       @board.in_play_black
     end
