@@ -18,11 +18,25 @@ class FilteredBoard
     @board.sq(coords)
   end
 
+  # Possibly redundant with in_play_black and in_play_white
   def filter_opponents_in_play(move_from_coords, move_to_coords)
     mover_color = mover_color(move_from_coords)
     in_play_opponents = 'black' == mover_color ? @board.in_play_white : @board.in_play_black
     in_play_opponents.select do |opponent_piece|
       opponent_piece.location != move_to_coords
+    end
+  end
+ 
+  # If black piece was theo moved,
+  # listed in_play_black object will not reflect location change
+  def in_play_black
+    taken = @board.sq(@override_to)
+    if taken != ' ' && taken.color == 'black'
+      @board.in_play_black.select do |piece|
+        piece != taken
+      end
+    else
+      @board.in_play_black
     end
   end
 
