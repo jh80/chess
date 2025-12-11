@@ -38,6 +38,15 @@ class FilteredBoard
     end
   end
 
+  def in_play_white
+    taken = @board.sq(@override_to)
+    if taken != ' ' && taken.color == 'white'
+      @board.in_play_white - [taken]
+    else
+      @board.in_play_white
+    end
+  end
+
   private
   def mover_color(mover_coords)
     @board.sq(mover_coords).color
