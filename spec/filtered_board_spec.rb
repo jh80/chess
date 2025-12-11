@@ -7,7 +7,7 @@ describe FilteredBoard do
     let(:e2_w_pawn) {instance_double(Pawn, color: 'white', location: 'e2', find_moves: ['e3'])}
     let(:a5_b_pawn) {instance_double(Pawn, color: 'black', location: 'a5', find_moves: ['a4'])}
 
-    let(:board) {instance_double(Board)}
+    let(:board) {instance_double(Board, in_play_black: [a5_b_pawn], in_play_white: [e2_w_pawn])}
     subject(:filtered_board) {described_class.new(board, 'a5', 'a6')}
     before do
       allow(board).to receive(:sq).with('a5').and_return(a5_b_pawn)
@@ -27,6 +27,40 @@ describe FilteredBoard do
     context 'when looking at not an override sq' do
       it 'returns the true value of not override sq' do
         expect(filtered_board.sq('e2')).to eql(e2_w_pawn)
+      end
+    end
+  end
+
+  describe '#filter_opponents_in_play' do
+    
+    let(:g6_b_queen) {instance_double(Queen, color: 'black', location: 'g6', find_moves: ['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'h5', 'h7', 'f7', 'e8'])}
+    let(:e6_b_king) {instance_double(King, color: 'black', location: 'e6', find_moves: ['e5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])}
+    let(:f5_b_rook) {instance_double(Rook, color: 'black', location: 'f5', find_moves: ['f3', 'f4', 'f6', 'f7', 'f8', 'a5', 'b5', 'c5', 'd5', 'e5', 'g5', 'h5'])}
+    let(:c6_b_bishop) {instance_double(Bishop, color: 'black', location: 'c6', find_moves: ['a4', 'b5', 'd7', 'e8', 'd5', 'b7', 'a8'])}      
+
+    let(:e4_w_pawn) {instance_double(Pawn, color: 'white', location: 'e4', find_moves: ['e5', 'f5'])}
+    let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
+    let(:a5_w_rook) {instance_double(Rook, color: 'white', location: 'a5', find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a5', 'b5', 'c5', 'd5', 'e5', 'f5'])}    
+    
+    let(:board_opsip) {instance_double(Board, in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop], in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook])}
+    context 'when moved piece is black' do
+      subject(:a5f5_filtered_board) {described_class.new(board_opsip, 'a5', 'f5')}
+      it 'contains all the opponent pieces in play except for taken piece' do
+        allow(board_opsip).to receive(:sq).with('a5').and_return(a5_w_rook)
+        allow(board_opsip).to receive(:sq).with('f5').and_return(f5_b_rook)
+        move_from_coords = 'a5'
+        move_to_coords = 'f5'
+        expect(a5f5_filtered_board.filter_opponents_in_play(move_from_coords, move_to_coords)).to contain_exactly(g6_b_queen, e6_b_king, c6_b_bishop)
+      end      
+    end
+    context 'when moved piece is white' do
+      subject(:c6e4_filtered_board) {described_class.new(board_opsip, 'c6', 'e4')}
+      it 'contains all the opponent pieces in play except for taken piece' do
+        allow(board_opsip).to receive(:sq).with('c6').and_return(c6_b_bishop)
+        allow(board_opsip).to receive(:sq).with('e4').and_return(e4_w_pawn)
+        move_from_coords = 'c6'
+        move_to_coords = 'e4'
+        expect(c6e4_filtered_board.filter_opponents_in_play(move_from_coords, move_to_coords)).to contain_exactly(f3_w_king, a5_w_rook)
       end
     end
   end
