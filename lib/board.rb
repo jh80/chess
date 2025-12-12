@@ -70,7 +70,7 @@ class Board
 
   def in_check?(player_color, mock_board = false)
     board = mock_board ? mock_board : self
-    in_play_opponents = 'black' == player_color ? @in_play_white : @in_play_black
+    in_play_opponents = 'black' == player_color ? board.in_play_white : board.in_play_black
     player_king = 'black' == player_color ? @black_king : @white_king
     in_play_opponents.each do |opponent_piece|
       moves = opponent_piece.find_moves(board)
