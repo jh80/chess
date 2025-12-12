@@ -569,6 +569,8 @@ describe Board do
           a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
           e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
         ])
+        # king locations do not need to be set since kings in this config have not moved
+        # so the locations set as initialization will be accurate
       end
       context 'when checking if black is in check' do
         it 'returns true' do
@@ -670,8 +672,8 @@ describe Board do
         board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop])
         board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, a5_w_rook])
 
-        board_check.instance_variable_set(:@black_king, e6_b_king)
-        board_check.instance_variable_set(:@white_king, f3_w_king)
+        board_check.instance_variable_set(:@king, {'black' => e6_b_king, 'white' => f3_w_king})
+
       end
       context 'when checking white' do
         it 'returns true' do
@@ -741,8 +743,7 @@ describe Board do
         board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, g5_b_rook, c6_b_bishop])
         board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, e3_w_rook])
 
-        board_check.instance_variable_set(:@black_king, e6_b_king)
-        board_check.instance_variable_set(:@white_king, f3_w_king)
+        board_check.instance_variable_set(:@king, {'black' => e6_b_king, 'white' => f3_w_king})
       end
       context 'when checking for white' do
         it 'returns false' do

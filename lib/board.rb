@@ -28,8 +28,7 @@ class Board
     }
     @messages = { turn_prompt: ' to move, enter your move:'
     }
-    @white_king = @squares['e']['1']
-    @black_king = @squares['e']['8']
+    @king = {'black' => @squares['e']['8'], 'white' => @squares['e']['1']}
   end
 
   def get_move(player)
@@ -71,11 +70,10 @@ class Board
   def in_check?(player_color, mock_board = false)
     board = mock_board ? mock_board : self
     in_play_opponents = 'black' == player_color ? board.in_play_white : board.in_play_black
-    player_king = 'black' == player_color ? @black_king : @white_king
     in_play_opponents.each do |opponent_piece|
       moves = opponent_piece.find_moves(board)
       moves.each do |move|
-        return true if move == player_king.location
+        return true if move == @king[player_color].location
       end
     end
     false
