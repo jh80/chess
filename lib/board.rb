@@ -11,7 +11,7 @@ require_relative './pawn'
 require_relative './player'
 
 class Board
-  attr_reader :squares
+  attr_reader :squares, :king
   attr_accessor :in_play_black, :in_play_white
   def initialize
     @in_play_black = []

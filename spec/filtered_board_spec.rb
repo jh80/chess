@@ -148,4 +148,53 @@ describe FilteredBoard do
       end
     end
   end
+  describe '#king' do
+    let(:f6_b_king) {instance_double(King, color: 'black', location: 'f6', class: King)}
+    let(:h3_w_king) {instance_double(King, color: 'white', location: 'h3', class: King)}
+    let(:board_king) {instance_double(Board, king: {'black' => f6_b_king, 'white' => h3_w_king}, in_play_black: [f6_b_king], in_play_white: [h3_w_king])}
+    context 'when king is moved' do
+      before do
+        allow(board_king).to receive(:sq).with('f6').and_return(f6_b_king)
+        allow(board_king).to receive(:sq).with('h3').and_return(h3_w_king)
+      end
+      context 'when black king is moved' do
+        subject(:kingb_filtered_board) {described_class.new(board_king, 'f6', 'g5')}
+        it 'returns a hash where key "black" holds a king object with correct moved to location' do
+          expect(kingb_filtered_board.king['black'].location).to be('g5')
+        end
+        it 'returns a hash where key "black" holds a king object with color "black"' do
+          expect(kingb_filtered_board.king['black'].color).to be('black')
+        end
+        it 'returns a hash where key "white" holds an object with the correct location of the unmoved king' do
+          expect(kingb_filtered_board.king['white'].location).to be('h3')
+        end
+        it 'returns a hash where key "white" holds an object with the color "white"' do
+          expect(kingb_filtered_board.king['white'].color).to be('white')
+        end  
+      end
+      context 'when white king is moved' do
+        subject(:kingw_filtered_board) {described_class.new(board_king, 'h3', 'h4')}
+        it 'returns a hash where key "white" holds a king object with correct moved to location' do
+          expect(kingw_filtered_board.king['white'].location).to be('h4')
+        end
+        it 'returns a hash where key "white" holds a king object with color "white"' do
+          expect(kingw_filtered_board.king['white'].color).to be('white')
+        end
+        it 'returns a hash where key "black" holds an object with the correct location of the unmoved king' do
+          expect(kingw_filtered_board.king['black'].location).to be('f6')
+        end
+        it 'returns a hash where key "black" holds an object with the color "black"' do
+          expect(kingw_filtered_board.king['black'].color).to be('black')
+        end        
+      end      
+    end
+    context 'when a pawn is moved' do
+      let(:e5_b_pawn) {instance_double(Pawn, color: 'black', location: 'e5')}
+      subject(:pawn_filtered_board) {described_class.new(board_king, 'e5', 'e4')}
+      it 'returns a hash with the real location of both kings' do
+        allow(board_king).to receive(:sq).with('e5').and_return(e5_b_pawn)
+        expect(pawn_filtered_board.king).to eql({'black' => f6_b_king, 'white' => h3_w_king})
+      end
+    end
+  end
 end

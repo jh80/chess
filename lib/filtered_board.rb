@@ -47,6 +47,18 @@ class FilteredBoard
     end
   end
 
+  def king
+    if @override_to_val.class == King
+      moved_color = @override_to_val.color
+      other_color = moved_color == 'black' ? 'white' : 'black'
+      moved_king = King.new(@override_to, moved_color)
+      other_king = @board.king[other_color]
+      {moved_color => moved_king, other_color => other_king}
+    else
+      @board.king
+    end
+  end
+
   private
   def mover_color(mover_coords)
     @board.sq(mover_coords).color
