@@ -475,6 +475,84 @@ describe Board do
       end
 
     end
+    context 'when move would put player in check' do
+      subject(:board_exec_check) {described_class.new}
+      let(:player_w) {instance_double(Player, color: 'white')}
+      let(:player_b) {instance_double(Player, color: 'black')}
+
+      let(:g6_b_queen) {instance_double(Queen, color: 'black', location: 'g6', find_moves: ['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'h5', 'h7', 'f7', 'e8'])}
+      let(:e6_b_king) {instance_double(King, color: 'black', location: 'e6', find_moves: ['e5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])}
+      let(:f5_b_rook) {instance_double(Rook, color: 'black', location: 'f5', find_moves: ['f3', 'f4', 'f6', 'f7', 'f8', 'a5', 'b5', 'c5', 'd5', 'e5', 'g5', 'h5'])}
+      let(:c6_b_bishop) {instance_double(Bishop, color: 'black', location: 'c6', find_moves: ['a4', 'b5', 'd7', 'e8', 'e4', 'd5', 'b7', 'a8'])}      
+  
+      let(:e4_w_pawn) {instance_double(Pawn, color: 'white', location: 'e4', find_moves: ['e5', 'f5'])}
+      let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
+      let(:a5_w_rook) {instance_double(Rook, color: 'white', location: 'a5', find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a5', 'b5', 'c5', 'd5', 'e5', 'f5'])}    
+      
+      before do
+        board_exec_check.instance_variable_set(:@squares, { 
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => a5_w_rook, '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => c6_b_bishop, '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => e4_w_pawn, '5' => ' ', '6' => e6_b_king, '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => f3_w_king, '4' => ' ', '5' => f5_b_rook, '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => g6_b_queen, '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })
+        board_exec_check.instance_variable_set(:@in_play_black, [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen])
+        board_exec_check.instance_variable_set(:@in_play_white, [a5_w_rook, e4_w_pawn, f3_w_king])
+        board_exec_check.instance_variable_set(:@king, {'black' => e6_b_king, 'white' => f3_w_king})
+
+        allow(f3_w_king).to receive(:location=)
+        allow(e6_b_king).to receive(:location=)
+        allow(f3_w_king).to receive(:legal_move?).with('g4', board_exec_check).and_return(true)
+        allow(f3_w_king).to receive(:legal_move?).with('e3', board_exec_check).and_return(true)
+        allow(e6_b_king).to receive(:legal_move?).with('d5', board_exec_check).and_return(true)
+      end
+      context 'when white king is moving to stay in check' do
+        let(:mock_king) {instance_double(King, location: 'g4', color: 'white')}
+        let(:f3g4_mock_board) {instance_double(FilteredBoard,
+          in_play_black: [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen],
+          king: {'white' => mock_king}
+          )}
+        before do
+          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'g4').and_return(f3g4_mock_board)
+          allow(f3g4_mock_board).to receive(:sq).with('g4').and_return(f3_w_king)
+        end        
+        it 'returns :would_put_mover_in_check' do
+          expect(board_exec_check.execute_move(['f3', 'g4'], player_w)).to eql(:would_put_mover_in_check)
+        end
+      end
+      context 'when white king moves out of check' do
+        let(:mock_king) {instance_double(King, location: 'e3', color: 'white')}
+        let(:f3e3_mock_board) {instance_double(FilteredBoard,
+          in_play_black: [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen],
+          king: {'white' => mock_king}
+          )}
+        before do
+          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'e3').and_return(f3e3_mock_board)
+          allow(f3e3_mock_board).to receive(:sq).with('e3').and_return(f3_w_king)
+        end
+        it 'returns 0' do
+          expect(board_exec_check.execute_move(['f3', 'e3'], player_w)).to eql(0)
+        end
+      end
+      context 'when black king is moving to stay in check' do
+        let(:mock_king) {instance_double(King, location: 'd5', color: 'black')}
+        let(:e6d5_mock_board) {instance_double(FilteredBoard,
+          in_play_white: [a5_w_rook, e4_w_pawn, f3_w_king],
+          king: {'black' => mock_king}
+          )}
+        before do
+          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'e6', 'd5').and_return(e6d5_mock_board)
+          allow(e6d5_mock_board).to receive(:sq).with('d5').and_return(e6_b_king)
+        end        
+        it 'returns :would_put_mover_in_check' do
+          expect(board_exec_check.execute_move(['e6', 'd5'], player_b)).to eql(:would_put_mover_in_check)
+        end
+      end
+    end
   end
 
   describe '#sq' do

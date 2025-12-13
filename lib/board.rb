@@ -48,7 +48,8 @@ class Board
 
     # Check that this is a move available to this piece
     return :move_not_accessible_to_piece unless sq(move_from).legal_move?(move_to, self)
-
+    board_with_move = FilteredBoard.new(self, move_from, move_to)
+    return :would_put_mover_in_check if in_check?(player.color, board_with_move)
     update_for_move(move_from, move_to)
 
     return 0
