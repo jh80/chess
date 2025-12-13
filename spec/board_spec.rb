@@ -580,13 +580,15 @@ describe Board do
           expect {board_check.in_check?('black')}.not_to change {board_check.squares}
         end
         context 'when checking for after a theoretical black king move out of check' do
+          let(:e7_b_king_theo) {instance_double(King, color: 'black', location: 'e7')}
           let(:e8e7_filtered_board) {instance_double(FilteredBoard, 
             in_play_white: [
               a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
               e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
               a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
               e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-            ]
+            ],
+            king: {'black' => e7_b_king_theo, 'white' => e1_w_king}
           )}
           before do
             # This return is actually the same as the regular board since the bishop can move to 'e8' whether or not the king is there
@@ -600,13 +602,15 @@ describe Board do
           end          
         end
         context 'when checking for after a theoretical black king move that keeps black in check' do
+          let(:f7_b_king_theo) {instance_double(King, color: 'black', location: 'f7')}
           let(:e8f7_filtered_board) {instance_double(FilteredBoard,
             in_play_white: [
             a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
             e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
             a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
             e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-            ]
+            ],
+            king: {'black' => f7_b_king_theo, 'white' => e1_w_king}
           )}
           before do
             allow(h5_w_bishop).to receive(:find_moves).with(e8f7_filtered_board).and_return(['f3', 'g4', 'g6', 'f7'])
@@ -625,7 +629,8 @@ describe Board do
             e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
             a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
             e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-            ]
+            ],
+            king: {'black' => e8_b_king, 'white' => e1_w_king}
           )}
           before do
             allow(h5_w_bishop).to receive(:find_moves).with(g7g6_filtered_board).and_return(['f3', 'g4', 'g6'])
@@ -683,7 +688,8 @@ describe Board do
           expect { board_check.in_check?('white') }.not_to change { board_check.squares }
         end
         context 'when theoretical white taker rook moves white out of check' do
-          let(:a5_f5_filtered_board) {instance_double(FilteredBoard, in_play_black: [g6_b_queen, e6_b_king, c6_b_bishop])}
+          let(:a5_f5_filtered_board) {instance_double(FilteredBoard, in_play_black: [g6_b_queen, e6_b_king, c6_b_bishop],
+            king: {'black' => e6_b_king, 'white' => f3_w_king})}
           before do
             allow(e6_b_king).to receive(:find_moves).with(a5_f5_filtered_board).and_return(['e5', 'f5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])
             allow(g6_b_queen).to receive(:find_moves).with(a5_f5_filtered_board).and_return(['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'f5', 'h5', 'h7', 'f7', 'e8'])
@@ -696,7 +702,8 @@ describe Board do
           end
         end
         context 'when theoretical white taker pawn moves and keeps in check' do
-          let(:e4_f5_filtered_board) {instance_double(FilteredBoard, in_play_black: [g6_b_queen, e6_b_king, c6_b_bishop])}
+          let(:e4_f5_filtered_board) {instance_double(FilteredBoard, in_play_black: [g6_b_queen, e6_b_king, c6_b_bishop],
+            king: {'black' => e6_b_king, 'white' => f3_w_king})}
           before do
             allow(e6_b_king).to receive(:find_moves).with(e4_f5_filtered_board).and_return(['e5', 'f5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])
             allow(g6_b_queen).to receive(:find_moves).with(e4_f5_filtered_board).and_return(['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'h6', 'f6', 'f5', 'h5', 'h7', 'f7', 'e8'])

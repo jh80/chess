@@ -73,7 +73,7 @@ class Board
     in_play_opponents.each do |opponent_piece|
       moves = opponent_piece.find_moves(board)
       moves.each do |move|
-        return true if move == @king[player_color].location
+        return true if move == board.king[player_color].location
       end
     end
     false
