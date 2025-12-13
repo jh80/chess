@@ -28,6 +28,10 @@ class Player
       That is not a legal move for that piece.
       Try again.
       HEREDOC
+      would_put_mover_in_check: <<~HEREDOC,
+      You are not allowed to move into check.
+      Try again.
+      HEREDOC
     }
   end
 
