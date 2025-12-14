@@ -3,6 +3,7 @@
 require_relative './board'
 
 class FilteredBoard
+  attr_reader :king
   def initialize(board, move_from_coords, move_to_coords)
     @override_from = move_from_coords
     @override_from_val = ' '
@@ -10,6 +11,7 @@ class FilteredBoard
     @override_to_val = board.sq(move_from_coords)
     @board = board
     @filtered_in_play_opponents = filter_opponents_in_play(move_from_coords, move_to_coords)
+    @king = set_king
   end
 
   def sq(coords)
@@ -47,7 +49,7 @@ class FilteredBoard
     end
   end
 
-  def king
+  def set_king
     if @override_to_val.class == King
       moved_color = @override_to_val.color
       other_color = moved_color == 'black' ? 'white' : 'black'

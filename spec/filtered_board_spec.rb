@@ -7,7 +7,8 @@ describe FilteredBoard do
     let(:e2_w_pawn) {instance_double(Pawn, color: 'white', location: 'e2', find_moves: ['e3'])}
     let(:a5_b_pawn) {instance_double(Pawn, color: 'black', location: 'a5', find_moves: ['a4'])}
 
-    let(:board) {instance_double(Board, in_play_black: [a5_b_pawn], in_play_white: [e2_w_pawn])}
+    # king is an empty hash since the kings aren't used, king is just called when initializing a FilteredBoard
+    let(:board) {instance_double(Board, in_play_black: [a5_b_pawn], in_play_white: [e2_w_pawn], king: {})}
     subject(:filtered_board) {described_class.new(board, 'a5', 'a6')}
     before do
       allow(board).to receive(:sq).with('a5').and_return(a5_b_pawn)
@@ -42,7 +43,11 @@ describe FilteredBoard do
     let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
     let(:a5_w_rook) {instance_double(Rook, color: 'white', location: 'a5', find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a5', 'b5', 'c5', 'd5', 'e5', 'f5'])}    
     
-    let(:board_opsip) {instance_double(Board, in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop], in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook])}
+    let(:board_opsip) {instance_double(Board, 
+      in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop],
+      in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook],
+      king: {'black' => e6_b_king, 'white' => f3_w_king}
+      )}
     context 'when moved piece is black' do
       subject(:a5f5_filtered_board) {described_class.new(board_opsip, 'a5', 'f5')}
       it 'contains all the opponent pieces in play except for taken piece' do
@@ -74,7 +79,11 @@ describe FilteredBoard do
     let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
     let(:a5_w_rook) {instance_double(Rook, color: 'white', location: 'a5', find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a5', 'b5', 'c5', 'd5', 'e5', 'f5'])}    
     
-    let(:board_ipb) {instance_double(Board, in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop], in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook])}
+    let(:board_ipb) {instance_double(Board,
+      in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop],
+      in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook],
+      king: {'black' => e6_b_king, 'white' => f3_w_king}
+      )}
     
     context 'when white takes black' do
       subject(:a5f5_filtered_board) {described_class.new(board_ipb, 'a5', 'f5')}
@@ -116,7 +125,11 @@ describe FilteredBoard do
     let(:f3_w_king) {instance_double(King, color: 'white', location: 'f3', find_moves: ['f4', 'g4', 'g3', 'g2', 'f2', 'e2'])}
     let(:a5_w_rook) {instance_double(Rook, color: 'white', location: 'a5', find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a5', 'b5', 'c5', 'd5', 'e5', 'f5'])}    
     
-    let(:board_ipb) {instance_double(Board, in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop], in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook])}
+    let(:board_ipb) {instance_double(Board,
+    in_play_black: [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop],
+    in_play_white: [e4_w_pawn, f3_w_king, a5_w_rook],
+    king: {'black' => e6_b_king, 'white' => f3_w_king}
+    )}
     
     context 'when white takes black' do
       subject(:a5f5_filtered_board) {described_class.new(board_ipb, 'a5', 'f5')}
