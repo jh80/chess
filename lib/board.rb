@@ -80,7 +80,29 @@ class Board
     false
   end
 
+  def mate?(player_color)
+    in_play[player_color].each do |piece|
+      moves = piece.find_moves(self)
+      move_from = piece.location
+      moves.each do |move_to|
+        mock_board = FilteredBoard.new(self, move_from, move_to)
+        return false unless in_check?(player_color, mock_board)
+      end
+    end
+    true
+  end
+
   private
+  # Tests for mate?
+  def king_move?(player_color)
+    king = self.king[player_color]
+    moves = king.find_moves(self)
+    moves.each do |move_to|
+      mock_board = FilteredBoard.new(self, king.location, move_to)
+      return true unless in_check?(player_color, mock_board)
+    end
+    false
+  end
   
   # Add to in_play variables
   def track_in_play(piece)
