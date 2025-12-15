@@ -118,7 +118,7 @@ class Board
 
   def untrack_out_of_play(piece)
     if piece.color == 'black'
-      @in_play_black = self.in_play_black
+      @in_play_black.delete(piece)
     else
       @in_play_white.delete(piece)
     end
