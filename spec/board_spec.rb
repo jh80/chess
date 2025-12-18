@@ -45,6 +45,7 @@ describe Board do
       let(:player) {instance_double(Player, color: 'white')}
       let(:pawn_a) {instance_double(Pawn, icon: '♙', location: 'a2', color: 'white')}
       let(:pawn_g) {instance_double(Pawn, icon: '♙', location: 'g2', color: 'white')}
+      let(:filtered_board) {instance_double(FilteredBoard)}
       before do
         board_exec_form.instance_variable_set(:@squares, { 
           'a' => {'1' => ' ', '2' => pawn_a, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
@@ -56,10 +57,15 @@ describe Board do
           'g' => {'1' => ' ', '2' => pawn_g, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
+        # This could be extraneous with stub for in_check?
+        board_exec_form.instance_variable_set(:@in_play, { 'black' => [], 'white' => [pawn_a, pawn_g]})
+        
         allow(pawn_a).to receive(:location=)
         allow(pawn_g).to receive(:location=)
         allow(pawn_a).to receive(:legal_move?).and_return(true)
         allow(pawn_g).to receive(:legal_move?).and_return(true)
+        allow(FilteredBoard).to receive(:new).and_return(filtered_board)
+        allow(board_exec_form).to receive(:in_check?).with('white', filtered_board).and_return(false)
       end
 
       context 'when coordinates are lowercase' do
@@ -67,6 +73,7 @@ describe Board do
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
           move_to_col = move[1][0]
           move_to_row = move[1][1]
+
           expect {board_exec_form.execute_move(move, player)}.to change { board_exec_form.squares[move_to_col][move_to_row] }.from(' ').to(pawn_a)
         end
         it 'makes the move-from square blank' do 
@@ -355,6 +362,7 @@ describe Board do
         let(:pawn_f) {instance_double(Pawn, icon: '♟', location: 'f3', color: 'black')}
         let(:pawn_g) {instance_double(Pawn, icon: '♙', location: 'g2', color: 'white')}
         let(:move) {['g2', 'f3']}
+        let(:filtered_board) {instance_double(FilteredBoard)}
         before do
           board_exec_take.instance_variable_set(:@squares, { 
             'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
@@ -365,10 +373,16 @@ describe Board do
             'f' => {'1' => ' ', '2' => ' ', '3' => pawn_f, '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
             'g' => {'1' => ' ', '2' => pawn_g, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
             'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
-            })
+          })
+          board_exec_take.instance_variable_set(:@in_play, {
+            'black' => [pawn_f],
+            'white' => [pawn_g]
+          })
           allow(pawn_f).to receive(:location=)
           allow(pawn_g).to receive(:location=)
           allow(pawn_g).to receive(:legal_move?).and_return(true)
+          allow(FilteredBoard).to receive(:new).and_return(filtered_board)
+          allow(board_exec_take).to receive(:in_check?).with('white', filtered_board).and_return(false)
         end
         it 'makes move-from sq blank' do
           move_from_col = move[0][0]
@@ -389,9 +403,13 @@ describe Board do
           board_exec_take.execute_move(move, player)
         end  
         
-        it 'takes piece out of correct color in_play_[color] variable' do
-          expect(board_exec_take).to receive(:untrack_out_of_play).with(pawn_f)
-          board_exec_take.execute_move(move, player)
+        # it 'takes piece out of correct color in_play_[color] variable' do
+        #   expect(board_exec_take).to receive(:untrack_out_of_play).with(pawn_f)
+        #   board_exec_take.execute_move(move, player)
+        # end
+        
+        it 'changes in_play[color]' do
+          expect {board_exec_take.execute_move(move, player)}.to change {board_exec_take.in_play['black']}.from([pawn_f]).to([])
         end
       end
       context 'when the piece is your own piece' do
@@ -459,9 +477,13 @@ describe Board do
     end
     context 'when move-to is accessible by move-from piece' do
       subject(:board_available_move) {described_class.new}
+      let(:filtered_board) {instance_double(FilteredBoard)}
       context 'when player is white, and piece is starting sq knight' do
         let(:player_av_move) {instance_double(Player, color: 'white')}
         it 'returns 0' do
+          allow(FilteredBoard).to receive(:new).and_return(filtered_board)
+          allow(board_available_move).to receive(:in_check?).with(player_av_move.color, filtered_board).and_return(false)
+
           available_move = ['g1', 'h3']
           expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
         end        
@@ -469,6 +491,9 @@ describe Board do
       context 'when player is black and piece is starting sq pawn' do
         let(:player_av_move) {instance_double(Player, color: 'black')}
         it 'returns 0' do
+          allow(FilteredBoard).to receive(:new).and_return(filtered_board)
+          allow(board_available_move).to receive(:in_check?).with(player_av_move.color, filtered_board).and_return(false)
+
           available_move = ['b7', 'b5']
           expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
         end        
@@ -500,8 +525,10 @@ describe Board do
           'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => g6_b_queen, '7' => ' ', '8' => ' '},
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
-        board_exec_check.instance_variable_set(:@in_play_black, [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen])
-        board_exec_check.instance_variable_set(:@in_play_white, [a5_w_rook, e4_w_pawn, f3_w_king])
+        board_exec_check.instance_variable_set(:@in_play, {
+          'black' => [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen],
+          'white' => [a5_w_rook, e4_w_pawn, f3_w_king]
+        })
         board_exec_check.instance_variable_set(:@king, {'black' => e6_b_king, 'white' => f3_w_king})
 
         allow(f3_w_king).to receive(:location=)
@@ -513,7 +540,7 @@ describe Board do
       context 'when white king is moving to stay in check' do
         let(:mock_king) {instance_double(King, location: 'g4', color: 'white')}
         let(:f3g4_mock_board) {instance_double(FilteredBoard,
-          in_play_black: [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen],
+          in_play: { 'black' => [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen], 'white' => [a5_w_rook, e4_w_pawn, f3_w_king]},
           king: {'white' => mock_king}
           )}
         before do
@@ -527,9 +554,9 @@ describe Board do
       context 'when white king moves out of check' do
         let(:mock_king) {instance_double(King, location: 'e3', color: 'white')}
         let(:f3e3_mock_board) {instance_double(FilteredBoard,
-          in_play_black: [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen],
+          in_play: { 'black' => [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen], 'white' => [a5_w_rook, e4_w_pawn, f3_w_king]},
           king: {'white' => mock_king}
-          )}
+        )}
         before do
           allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'e3').and_return(f3e3_mock_board)
           allow(f3e3_mock_board).to receive(:sq).with('e3').and_return(f3_w_king)
@@ -541,9 +568,9 @@ describe Board do
       context 'when black king is moving to stay in check' do
         let(:mock_king) {instance_double(King, location: 'd5', color: 'black')}
         let(:e6d5_mock_board) {instance_double(FilteredBoard,
-          in_play_white: [a5_w_rook, e4_w_pawn, f3_w_king],
+          in_play: { 'black' => [c6_b_bishop, e6_b_king, f5_b_rook, g6_b_queen], 'white' => [a5_w_rook, e4_w_pawn, f3_w_king]},
           king: {'black' => mock_king}
-          )}
+        )}
         before do
           allow(FilteredBoard).to receive(:new).with(board_exec_check, 'e6', 'd5').and_return(e6d5_mock_board)
           allow(e6d5_mock_board).to receive(:sq).with('d5').and_return(e6_b_king)
@@ -635,18 +662,18 @@ describe Board do
           'h' => {'1' => h1_w_rook, '2' => h2_w_pawn, '3' => ' ', '4' => ' ', '5' => h5_w_bishop, '6' => ' ', '7' => h7_b_pawn, '8' => h8_b_rook},
           })
 
-        board_check.instance_variable_set(:@in_play_black, [
+        board_check.instance_variable_set(:@in_play, {'black' => [
           a5_b_pawn, b7_b_pawn, c7_b_pawn, d7_b_pawn,
           e5_b_pawn, f6_b_pawn, g7_b_pawn, h7_b_pawn,
           a8_b_rook, c6_b_knight, c8_b_bishop, d8_b_queen,
-          e8_b_king, g8_b_knight, h8_b_rook, f8_b_bishop
-        ])
-        board_check.instance_variable_set(:@in_play_white, [
+          e8_b_king, g8_b_knight, h8_b_rook, f8_b_bishop],
+          'white' => [
           a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
           e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
           a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
-          e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-        ])
+          e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop]
+        })
+
         # king locations do not need to be set since kings in this config have not moved
         # so the locations set as initialization will be accurate
       end
@@ -660,12 +687,12 @@ describe Board do
         context 'when checking for after a theoretical black king move out of check' do
           let(:e7_b_king_theo) {instance_double(King, color: 'black', location: 'e7')}
           let(:e8e7_filtered_board) {instance_double(FilteredBoard, 
-            in_play_white: [
+            in_play: {'white' => [
               a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
               e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
               a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
-              e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-            ],
+              e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop]
+            },
             king: {'black' => e7_b_king_theo, 'white' => e1_w_king}
           )}
           before do
@@ -682,12 +709,12 @@ describe Board do
         context 'when checking for after a theoretical black king move that keeps black in check' do
           let(:f7_b_king_theo) {instance_double(King, color: 'black', location: 'f7')}
           let(:e8f7_filtered_board) {instance_double(FilteredBoard,
-            in_play_white: [
-            a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
-            e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
-            a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
-            e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-            ],
+            in_play: {'white' => [
+              a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
+              e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
+              a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
+              e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
+            ]},
             king: {'black' => f7_b_king_theo, 'white' => e1_w_king}
           )}
           before do
@@ -702,12 +729,12 @@ describe Board do
         end
         context 'when checking for a theoretical pawn block out of check' do
           let(:g7g6_filtered_board) {instance_double(FilteredBoard,
-            in_play_white: [
+            in_play: {'white' => [
             a2_w_pawn, b2_w_pawn, c2_w_pawn, d2_w_pawn,
             e2_w_pawn, f2_w_pawn, g3_w_pawn, h2_w_pawn,
             a1_w_rook, b1_w_knight, c1_w_bishop, d1_w_queen,
             e1_w_king, g1_w_knight, h1_w_rook, h5_w_bishop
-            ],
+            ]},
             king: {'black' => e8_b_king, 'white' => e1_w_king}
           )}
           before do
@@ -752,8 +779,10 @@ describe Board do
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
 
-        board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop])
-        board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, a5_w_rook])
+        board_check.instance_variable_set(:@in_play, { 
+          'black' => [g6_b_queen, e6_b_king, f5_b_rook, c6_b_bishop],
+          'white' => [e4_w_pawn, f3_w_king, a5_w_rook]
+        })
 
         board_check.instance_variable_set(:@king, {'black' => e6_b_king, 'white' => f3_w_king})
 
@@ -766,7 +795,7 @@ describe Board do
           expect { board_check.in_check?('white') }.not_to change { board_check.squares }
         end
         context 'when theoretical white taker rook moves white out of check' do
-          let(:a5_f5_filtered_board) {instance_double(FilteredBoard, in_play_black: [g6_b_queen, e6_b_king, c6_b_bishop],
+          let(:a5_f5_filtered_board) {instance_double(FilteredBoard, in_play: {'black' => [g6_b_queen, e6_b_king, c6_b_bishop]},
             king: {'black' => e6_b_king, 'white' => f3_w_king})}
           before do
             allow(e6_b_king).to receive(:find_moves).with(a5_f5_filtered_board).and_return(['e5', 'f5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])
@@ -780,7 +809,7 @@ describe Board do
           end
         end
         context 'when theoretical white taker pawn moves and keeps in check' do
-          let(:e4_f5_filtered_board) {instance_double(FilteredBoard, in_play_black: [g6_b_queen, e6_b_king, c6_b_bishop],
+          let(:e4_f5_filtered_board) {instance_double(FilteredBoard, in_play: {'black' => [g6_b_queen, e6_b_king, c6_b_bishop]},
             king: {'black' => e6_b_king, 'white' => f3_w_king})}
           before do
             allow(e6_b_king).to receive(:find_moves).with(e4_f5_filtered_board).and_return(['e5', 'f5', 'd5', 'd6', 'd7', 'e7', 'f7', 'f6'])
@@ -825,8 +854,10 @@ describe Board do
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
 
-        board_check.instance_variable_set(:@in_play_black, [g6_b_queen, e6_b_king, g5_b_rook, c6_b_bishop])
-        board_check.instance_variable_set(:@in_play_white, [e4_w_pawn, f3_w_king, e3_w_rook])
+        board_check.instance_variable_set(:@in_play, {
+          'black' => [g6_b_queen, e6_b_king, g5_b_rook, c6_b_bishop], 
+          'white' => [e4_w_pawn, f3_w_king, e3_w_rook
+        ]})
 
         board_check.instance_variable_set(:@king, {'black' => e6_b_king, 'white' => f3_w_king})
       end
@@ -912,8 +943,10 @@ describe Board do
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => h6_w_rook, '7' => ' ', '8' => h8_b_king},
           })
 
-        board_mate.instance_variable_set(:@in_play_black, [h8_b_king, g8_b_bishop, e6_b_queen, f3_b_rook])
-        board_mate.instance_variable_set(:@in_play_white, [d4_w_king, e5_w_bishop, d5_w_pawn, h6_w_rook])
+        board_mate.instance_variable_set(:@in_play, {
+          'black' => [h8_b_king, g8_b_bishop, e6_b_queen, f3_b_rook],
+          'white' => [d4_w_king, e5_w_bishop, d5_w_pawn, h6_w_rook]
+        })
 
         board_mate.instance_variable_set(:@king, {'black' => h8_b_king, 'white' => d4_w_king})
       end
@@ -950,8 +983,10 @@ describe Board do
           'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => h4_w_rook, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
           })
 
-        board_mate.instance_variable_set(:@in_play_black, [e7_b_king, a7_b_bishop, e6_b_queen, f3_b_rook])
-        board_mate.instance_variable_set(:@in_play_white, [d4_w_king, c4_w_bishop, d5_w_pawn, h4_w_rook])
+        board_mate.instance_variable_set(:@in_play, {
+          'black' => [e7_b_king, a7_b_bishop, e6_b_queen, f3_b_rook],
+          'white' => [d4_w_king, c4_w_bishop, d5_w_pawn, h4_w_rook]
+        })
 
         board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
       end
@@ -992,8 +1027,10 @@ describe Board do
               'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => h4_w_rook, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
             })
     
-            board_mate.instance_variable_set(:@in_play_black, [e7_b_king, a7_b_bishop, e6_b_queen, f3_b_rook])
-            board_mate.instance_variable_set(:@in_play_white, [d4_w_king, a5_w_bishop, d5_w_pawn, h4_w_rook])
+            board_mate.instance_variable_set(:@in_play, {
+              'black' => [e7_b_king, a7_b_bishop, e6_b_queen, f3_b_rook],
+              'white' => [d4_w_king, a5_w_bishop, d5_w_pawn, h4_w_rook]
+            })
     
             board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
           end

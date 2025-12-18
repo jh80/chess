@@ -12,10 +12,9 @@ require_relative './player'
 
 class Board
   attr_reader :squares, :king
-  attr_accessor :in_play_black, :in_play_white
+  attr_accessor :in_play
   def initialize
-    @in_play_black = []
-    @in_play_white = []
+    @in_play = { 'black' => [], 'white' => []}
     @squares = { 
     'a' => {'1' => track_in_play(Rook.new('a1', 'white')), '2' => track_in_play(Pawn.new('a2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('a7', 'black')), '8' => track_in_play(Rook.new('a8', 'black'))},
     'b' => {'1' => track_in_play(Knight.new('b1', 'white')), '2' => track_in_play(Pawn.new('b2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('b7', 'black')), '8' => track_in_play(Knight.new('b8', 'black'))},
@@ -70,8 +69,8 @@ class Board
 
   def in_check?(player_color, mock_board = false)
     board = mock_board ? mock_board : self
-    in_play_opponents = 'black' == player_color ? board.in_play_white : board.in_play_black
-    in_play_opponents.each do |opponent_piece|
+    opponent_color = 'black' == player_color ? 'white' : 'black'
+    board.in_play[opponent_color].each do |opponent_piece|
       moves = opponent_piece.find_moves(board)
       moves.each do |move|
         return true if move == board.king[player_color].location
@@ -107,11 +106,7 @@ class Board
   # Add to in_play variables
   def track_in_play(piece)
     # This method is used to return the created Piece instance and add it to in_play-s
-    if piece.color == 'black'
-      @in_play_black << piece
-    else
-      @in_play_white << piece
-    end
+    in_play[piece.color] << piece
     piece
   end
 
@@ -139,11 +134,7 @@ class Board
   end
 
   def untrack_out_of_play(piece)
-    if piece.color == 'black'
-      @in_play_black.delete(piece)
-    else
-      @in_play_white.delete(piece)
-    end
+    in_play[piece.color].delete(piece)
   end
   # Check move can and should happen methods
   def holds_players_piece?(move_from, player)
