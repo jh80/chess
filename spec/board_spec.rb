@@ -1105,11 +1105,14 @@ describe Board do
             })
   
             board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
-          end          
+          end
+          context 'when calling "black"' do
+            it 'returns false' do
+              expect(board_mate.mate?('black')).to be false
+            end                
+          end
         end         
       end
-
-
     end
   end
 end
