@@ -23,11 +23,14 @@ class Game
 
   def play
     puts messages[:introduction]
-    loop do
-      for player in @players
-        @board.print_board
-        player.take_turn(@board)
-      end      
+    catch (:game_over) do 
+      loop do
+        for player in @players
+          throw :game_over if @board.mate?(player.color)
+          @board.print_board
+          player.take_turn(@board)
+        end
+      end
     end
   end
 end
