@@ -215,7 +215,19 @@ describe Pawn do
           end
         end
       end
-      
+      context 'when piece has another piece in front of it' do
+        subject(:b_pawn_2sq_blocked) {described_class.new('e7', 'black')}
+        let(:w_rook_2sq_blocked) {instance_double(Rook, color: 'white', location:'e6')}
+        before do
+          allow(board_2sq).to receive(:sq).with('e6').and_return(w_rook_2sq_blocked)
+          allow(board_2sq).to receive(:sq).with('d6').and_return(' ')
+          allow(board_2sq).to receive(:sq).with('f6').and_return(' ')
+          allow(board_2sq).to receive(:sq).with('e5').and_return(' ')
+        end
+        it 'does not include 2 sqs up from the piece' do
+          expect(b_pawn_2sq_blocked.find_moves(board_2sq)).not_to include('e5')
+        end
+      end
     end
   end
 end

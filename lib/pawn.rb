@@ -19,7 +19,7 @@ class Pawn < Piece
     moves << forward_sq if open?(board.sq(forward_sq))
     moves << l_diag_coords if l_diag_coords && my_opponent?(board.sq(l_diag_coords))
     moves << r_diag_coords if r_diag_coords && my_opponent?(board.sq(r_diag_coords))
-    moves << up(2) if  have_not_moved? && open?(board.sq(up(2)))
+    moves << up(2) if  have_not_moved? && open?(board.sq(up(2))) && open?(board.sq(forward_sq))
     moves
   end
 
