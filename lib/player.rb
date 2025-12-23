@@ -2,9 +2,13 @@
 
 class Player
   attr_reader :color, :name
+  attr_writer :enp_pawns
+  attr_accessor :opponent
   def initialize(name, color)
     @color = color
     @name = name
+    @opponent = nil
+    @enp_pawns = []
     @messages = { improper_format: <<~HEREDOC,
       You must enter your move in the format: [(move from)xy][space][(move to)xy]
       example: a2 a4

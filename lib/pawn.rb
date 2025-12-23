@@ -23,6 +23,13 @@ class Pawn < Piece
     moves
   end
 
+  def find_move_type(move_to, board)
+    
+  end
+
+  def mark_enp_pawns(move_to)
+    
+  end
   private
 
   def have_not_moved?

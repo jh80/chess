@@ -43,6 +43,7 @@ describe Board do
     context 'when move is on board and in format' do
       subject(:board_exec_form) {described_class.new}
       let(:player) {instance_double(Player, color: 'white')}
+      let(:player2) {instance_double(Player, color: 'black')}
       let(:pawn_a) {instance_double(Pawn, icon: '♙', location: 'a2', color: 'white')}
       let(:pawn_g) {instance_double(Pawn, icon: '♙', location: 'g2', color: 'white')}
       let(:filtered_board) {instance_double(FilteredBoard)}
@@ -62,14 +63,18 @@ describe Board do
         
         allow(pawn_a).to receive(:location=)
         allow(pawn_g).to receive(:location=)
-        allow(pawn_a).to receive(:legal_move?).and_return(true)
-        allow(pawn_g).to receive(:legal_move?).and_return(true)
         allow(FilteredBoard).to receive(:new).and_return(filtered_board)
         allow(board_exec_form).to receive(:in_check?).with('white', filtered_board).and_return(false)
       end
 
       context 'when coordinates are lowercase' do
         let(:move) {['a2', 'a4']}
+        before do
+          allow(player2).to receive(:enp_pawns=).with([])
+          allow(pawn_a).to receive(:find_move_type).and_return(:dbl)
+          allow(pawn_a).to receive(:mark_enp_pawns).with('a4').and_return([])
+          allow(player).to receive(:opponent).and_return(player2)
+        end
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
           move_to_col = move[1][0]
           move_to_row = move[1][1]
@@ -91,6 +96,9 @@ describe Board do
       end
       context 'when coordinates are uppercase' do
         let(:move) {['G2', 'G3']}
+        before do
+          allow(pawn_g).to receive(:find_move_type).and_return(:standard)
+        end
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
           move_to_col = move[1][0].downcase
           move_to_row = move[1][1].downcase
@@ -380,7 +388,7 @@ describe Board do
           })
           allow(pawn_f).to receive(:location=)
           allow(pawn_g).to receive(:location=)
-          allow(pawn_g).to receive(:legal_move?).and_return(true)
+          allow(pawn_g).to receive(:find_move_type).and_return(:standard)
           allow(FilteredBoard).to receive(:new).and_return(filtered_board)
           allow(board_exec_take).to receive(:in_check?).with('white', filtered_board).and_return(false)
         end
@@ -490,10 +498,16 @@ describe Board do
       end
       context 'when player is black and piece is starting sq pawn' do
         let(:player_av_move) {instance_double(Player, color: 'black')}
+        let(:player2_av_move) {instance_double(Player)}
+        let(:b7_b_pawn) {instance_double(Pawn)}
         it 'returns 0' do
           allow(FilteredBoard).to receive(:new).and_return(filtered_board)
           allow(board_available_move).to receive(:in_check?).with(player_av_move.color, filtered_board).and_return(false)
-
+          allow(board_available_move).to receive(:sq).with('b7').and_return(b7_b_pawn)
+          allow(b7_b_pawn).to receive(:find_move_type).and_return(:dbl)
+          allow(b7_b_pawn).to receive(:mark_enp_pawns).with('b5').and_return([])
+          allow(player_av_move).to receive(:opponent).and_return(player2_av_move)
+          allow(player2_av_move).to receive(:enp_pawns=).with([])
           available_move = ['b7', 'b5']
           expect(board_available_move.execute_move(available_move, player_av_move)).to eql(0)
         end        
@@ -533,9 +547,9 @@ describe Board do
 
         allow(f3_w_king).to receive(:location=)
         allow(e6_b_king).to receive(:location=)
-        allow(f3_w_king).to receive(:legal_move?).with('g4', board_exec_check).and_return(true)
-        allow(f3_w_king).to receive(:legal_move?).with('e3', board_exec_check).and_return(true)
-        allow(e6_b_king).to receive(:legal_move?).with('d5', board_exec_check).and_return(true)
+        allow(f3_w_king).to receive(:find_move_type).with('g4', board_exec_check).and_return(:standard)
+        allow(f3_w_king).to receive(:find_move_type).with('e3', board_exec_check).and_return(:standard)
+        allow(e6_b_king).to receive(:find_move_type).with('d5', board_exec_check).and_return(:standard)
       end
       context 'when white king is moving to stay in check' do
         let(:mock_king) {instance_double(King, location: 'g4', color: 'white')}
@@ -578,6 +592,126 @@ describe Board do
         it 'returns :would_put_mover_in_check' do
           expect(board_exec_check.execute_move(['e6', 'd5'], player_b)).to eql(:would_put_mover_in_check)
         end
+      end
+    end
+    context 'when move is a double move' do
+      let(:move) {['f7', 'f5']}
+      let(:player1) {instance_double(Player, color: 'white')}
+      let(:player2) {instance_double(Player, color: 'black')}
+      let(:f7_b_pawn) {instance_double(Pawn, color: 'black')}
+      context 'when move_to has one pawn to the side' do
+        subject(:board_exec_dbl) {described_class.new}
+        let(:e5_w_pawn) {instance_double(Pawn, color: 'white')}
+        before do
+          board_exec_dbl.instance_variable_set(
+            :@squares, { 
+              'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => e5_w_pawn, '6' => ' ', '7' => ' ', '8' => ' '},
+              'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => f7_b_pawn, '8' => ' '},
+              'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            }
+          )
+          allow(player2).to receive(:opponent).and_return(player1)
+          allow(Player).to receive(:new).with('White', 'white').and_return(player1)
+          allow(Player).to receive(:new).with('Black', 'black').and_return(player2)
+          allow(player1).to receive(:enp_pawns=).with([e5_w_pawn])
+          allow(f7_b_pawn).to receive(:location=)
+          allow(f7_b_pawn).to receive(:find_move_type).and_return(:dbl)
+          allow(f7_b_pawn).to receive(:mark_enp_pawns).and_return([e5_w_pawn])
+        end
+        it 'sends a message to enp Pawn to update enp instance variable' do
+          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
+          board_exec_dbl.execute_move(move, player2)
+        end
+        it 'send a message to opponent Player to track enp pawns' do
+          expect(player1).to receive(:enp_pawns=).with([e5_w_pawn])
+          board_exec_dbl.execute_move(move, player2)
+        end
+      end
+      context 'when move_to has a pawn on either side' do
+        subject(:board_exec_dbl) {described_class.new}
+        let(:e5_w_pawn) {instance_double(Pawn, color: 'white', find_moves: ['e6'])}
+        let(:g5_w_pawn) {instance_double(Pawn, color:'white', find_moves: ['g6'])}
+        before do
+          board_exec_dbl.instance_variable_set(
+            :@squares, { 
+              'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => e5_w_pawn, '6' => ' ', '7' => ' ', '8' => ' '},
+              'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => f7_b_pawn, '8' => ' '},
+              'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => g5_w_pawn, '6' => ' ', '7' => ' ', '8' => ' '},
+              'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            }
+          )
+          board_exec_dbl.instance_variable_set(
+            :@in_play, {
+              'black' => [f7_b_pawn],
+              'white' => [e5_w_pawn, g5_w_pawn]
+            })
+          allow(player2).to receive(:opponent).and_return(player1)
+          allow(Player).to receive(:new).with('White', 'white').and_return(player1)
+          allow(Player).to receive(:new).with('Black', 'black').and_return(player2)
+          allow(player1).to receive(:enp_pawns=).with([e5_w_pawn, g5_w_pawn])
+          allow(f7_b_pawn).to receive(:location=)
+          allow(f7_b_pawn).to receive(:find_move_type).and_return(:dbl)
+          allow(f7_b_pawn).to receive(:mark_enp_pawns).and_return([e5_w_pawn, g5_w_pawn])
+          allow(f7_b_pawn).to receive(:find_moves).and_return(['f6', 'f5'])
+        end
+        it 'sends a message to enp Pawn to update enp instance variable' do
+          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
+          board_exec_dbl.execute_move(move, player2)
+        end
+        it 'send a message to opponent Player to track enp pawns' do
+          expect(player1).to receive(:enp_pawns=).with([e5_w_pawn, g5_w_pawn])
+          board_exec_dbl.execute_move(move, player2)
+        end    
+      end
+      context 'when move_to has no pieces to the side' do
+        subject(:board_exec_dbl) {described_class.new}
+        before do
+          board_exec_dbl.instance_variable_set(
+            :@squares, { 
+              'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => f7_b_pawn, '8' => ' '},
+              'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            }
+          )
+          board_exec_dbl.instance_variable_set(
+            :@in_play, {
+              'black' => [f7_b_pawn],
+              'white' => []
+            })
+          allow(player2).to receive(:opponent).and_return(player1)
+          allow(Player).to receive(:new).with('White', 'white').and_return(player1)
+          allow(Player).to receive(:new).with('Black', 'black').and_return(player2)
+          allow(player1).to receive(:enp_pawns=).with([])
+          allow(f7_b_pawn).to receive(:location=)
+          allow(f7_b_pawn).to receive(:find_move_type).and_return(:dbl)
+          allow(f7_b_pawn).to receive(:mark_enp_pawns).and_return([])
+          allow(f7_b_pawn).to receive(:find_moves).and_return(['f6', 'f5'])
+        end 
+        it 'sends a message to enp Pawn to update enp instance variable' do
+          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
+          board_exec_dbl.execute_move(move, player2)
+        end
+        it 'sends a message to opponent Player to track enp pawns' do
+          expect(player1).to receive(:enp_pawns=).with([])
+          board_exec_dbl.execute_move(move, player2)
+        end   
+      end
+      context 'when move_to has a bishop to the side' do
+        
       end
     end
   end

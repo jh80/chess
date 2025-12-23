@@ -20,6 +20,7 @@ class Game
       Let's play!
       HEREDOC
     }
+    give_opponents
   end
 
   def play
@@ -48,4 +49,9 @@ def print_end_game_messages(in_mate)
   winner = winner(in_mate)
   puts "#{in_mate.name} is in checkmate."
   puts "#{winner} has won! and the game is over."
+end
+
+def give_opponents
+  @players[0].opponent = @players[1]
+  @players[1].opponent = @players[0]
 end

@@ -46,10 +46,11 @@ class Board
     return :no_taking_your_piece if holds_players_piece?(move_to, player)
 
     # Check that this is a move available to this piece
-    return :move_not_accessible_to_piece unless sq(move_from).legal_move?(move_to, self)
+    move_type = sq(move_from).find_move_type(move_to, self)
+    return :move_not_accessible_to_piece unless move_type
     board_with_move = FilteredBoard.new(self, move_from, move_to)
     return :would_put_mover_in_check if in_check?(player.color, board_with_move)
-    update_for_move(move_from, move_to)
+    update_for(move_type, move_from, move_to, player)
 
     return 0
   end
@@ -92,6 +93,27 @@ class Board
   end
 
   private
+  # Helper functions for update_for
+  def update_for(move_type, move_from, move_to, player)
+    case move_type
+    when :standard
+      update_for_move(move_from, move_to)
+    when :dbl
+      update_for_dbl(move_from, move_to, player)
+    end
+  end
+  #   This function assumes the move_from space has pawn
+  #   of the player whose turn it is
+  def update_for_dbl(move_from, move_to, player)
+    moving_pawn = sq(move_from)
+    
+    # mark_enp_pawns is responsible to marking pawns, and reporting what pawns were marked
+    enp_pawns_marked = moving_pawn.mark_enp_pawns(move_to)
+    opponent = player.opponent
+    opponent.enp_pawns = enp_pawns_marked
+
+    update_for_move(move_from, move_to)
+  end
   # Tests for mate?
   def king_move?(player_color)
     king = self.king[player_color]

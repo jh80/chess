@@ -13,7 +13,7 @@ class Piece
     self.icon
   end
 
-  def legal_move?(move_to, board)
+  def find_move_type(move_to, board)
     moves = find_moves(board)
     return moves.include?(move_to)
   end
