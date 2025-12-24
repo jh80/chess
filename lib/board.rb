@@ -110,7 +110,7 @@ class Board
     # mark_enp_pawns is responsible to marking pawns, and reporting what pawns were marked
     enp_pawns_marked = moving_pawn.mark_enp_pawns(move_to)
     opponent = player.opponent
-    opponent.enp_pawns = enp_pawns_marked
+    opponent.enp_pawns = enp_pawns_marked unless enp_pawns_marked.empty?
 
     update_for_move(move_from, move_to)
   end

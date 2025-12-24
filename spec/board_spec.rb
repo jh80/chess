@@ -705,13 +705,10 @@ describe Board do
           expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
           board_exec_dbl.execute_move(move, player2)
         end
-        it 'sends a message to opponent Player to track enp pawns' do
-          expect(player1).to receive(:enp_pawns=).with([])
+        it 'does not send a message to opponent Player to track enp pawns' do
+          expect(player1).not_to receive(:enp_pawns=)
           board_exec_dbl.execute_move(move, player2)
         end   
-      end
-      context 'when move_to has a bishop to the side' do
-        
       end
     end
   end
