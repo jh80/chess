@@ -744,6 +744,11 @@ describe Board do
         expect(board_sq.sq('f2')).to be queen_f2
       end
     end
+    context 'when entered location is "false"' do
+      it 'returns false' do
+        expect(board_sq.sq(false)).to be false
+      end
+    end
   end
   describe '#in_check?' do
     subject(:board_check) {described_class.new}

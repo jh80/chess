@@ -65,6 +65,7 @@ class Board
   end
 
   def sq(location)
+    return false if location == false
     squares[location[0]][location[1]]
   end
 
