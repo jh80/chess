@@ -72,7 +72,7 @@ describe Board do
         before do
           allow(player2).to receive(:enp_pawns=).with([])
           allow(pawn_a).to receive(:find_move_type).and_return(:dbl)
-          allow(pawn_a).to receive(:mark_enp_pawns).with('a4').and_return([])
+          allow(pawn_a).to receive(:mark_enp_pawns).with('a4', board_exec_form).and_return([])
           allow(player).to receive(:opponent).and_return(player2)
         end
         it 'changes the icon in the move-to sq indicated by move-to to the icon in move-from sq' do
@@ -505,7 +505,7 @@ describe Board do
           allow(board_available_move).to receive(:in_check?).with(player_av_move.color, filtered_board).and_return(false)
           allow(board_available_move).to receive(:sq).with('b7').and_return(b7_b_pawn)
           allow(b7_b_pawn).to receive(:find_move_type).and_return(:dbl)
-          allow(b7_b_pawn).to receive(:mark_enp_pawns).with('b5').and_return([])
+          allow(b7_b_pawn).to receive(:mark_enp_pawns).with('b5', board_available_move).and_return([])
           allow(player_av_move).to receive(:opponent).and_return(player2_av_move)
           allow(player2_av_move).to receive(:enp_pawns=).with([])
           available_move = ['b7', 'b5']
@@ -624,7 +624,7 @@ describe Board do
           allow(f7_b_pawn).to receive(:mark_enp_pawns).and_return([e5_w_pawn])
         end
         it 'sends a message to enp Pawn to update enp instance variable' do
-          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
+          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1], board_exec_dbl)
           board_exec_dbl.execute_move(move, player2)
         end
         it 'send a message to opponent Player to track enp pawns' do
@@ -664,7 +664,7 @@ describe Board do
           allow(f7_b_pawn).to receive(:find_moves).and_return(['f6', 'f5'])
         end
         it 'sends a message to enp Pawn to update enp instance variable' do
-          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
+          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1], board_exec_dbl)
           board_exec_dbl.execute_move(move, player2)
         end
         it 'send a message to opponent Player to track enp pawns' do
@@ -702,7 +702,7 @@ describe Board do
           allow(f7_b_pawn).to receive(:find_moves).and_return(['f6', 'f5'])
         end 
         it 'sends a message to enp Pawn to update enp instance variable' do
-          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1])
+          expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1], board_exec_dbl)
           board_exec_dbl.execute_move(move, player2)
         end
         it 'does not send a message to opponent Player to track enp pawns' do
