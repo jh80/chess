@@ -4,11 +4,12 @@ require_relative './piece'
 require_relative './board'
 
 class Pawn < Piece
-  attr_reader :icon, :color
+  attr_reader :icon, :color, :enp
   attr_accessor :location
   def initialize(location, color)
     super(location, color)
     @icon = color == 'black' ? '♟' : '♙'
+    @enp = nil
   end
 
   def find_moves(board)
@@ -27,10 +28,27 @@ class Pawn < Piece
     
   end
 
-  def mark_enp_pawns(move_to)
-    
+  def mark_enp_pawns(dbl_mv_coords, board)
+    enp_pawns = find_enp_pawns(dbl_mv_coords, board)
+    enp_pawns.each do |pawn|
+      pawn.enp = {move_to: down(1, dbl_mv_coords), take: dbl_mv_coords}
+    end
+    enp_pawns
   end
+
+  protected
+  def enp=(enp_mark_hash)
+    @enp = enp_mark_hash
+  end
+
   private
+  def find_enp_pawns(dbl_mv_coords, board)
+    west_dbl_sq = board.sq(west(1, dbl_mv_coords))
+    east_dbl_sq = board.sq(east(1, dbl_mv_coords))
+    west_enp_pawn_list = my_opponent?(west_dbl_sq) ? [west_dbl_sq] : []
+    east_enp_pawn_list = my_opponent?(east_dbl_sq) ? [east_dbl_sq] : []
+    west_enp_pawn_list + east_enp_pawn_list
+  end
 
   def have_not_moved?
     return true if location[1] == '2' && color == 'white'

@@ -230,4 +230,58 @@ describe Pawn do
       end
     end
   end
+  describe '#mark_enp_pawns' do
+    context 'when dbl move is from black' do
+      subject(:f7_dbl_mv_pawn) {described_class.new('f7', 'black')}
+      let(:board_1enpp) {instance_double(Board)}
+      let(:g5_w_pawn) {described_class.new('g5', 'white')}
+      context 'when there is one enp pawn' do
+        before do
+          allow(board_1enpp).to receive(:sq).with('g5').and_return(g5_w_pawn)
+          allow(board_1enpp).to receive(:sq).with('e5').and_return(' ')
+        end
+        it 'returns an array with the enp pawn' do
+          expect(f7_dbl_mv_pawn.mark_enp_pawns('f5', board_1enpp)).to eql([g5_w_pawn])
+        end
+        it 'changes @enp variable hash' do
+          expect{f7_dbl_mv_pawn.mark_enp_pawns('f5', board_1enpp)}.to change{g5_w_pawn.enp}.from(nil).to({move_to: 'f6', take: 'f5'})
+        end
+      end
+  
+    end
+    context 'when dbl move is from white' do
+      subject(:b2_dbl_mv_pawn) {described_class.new('b2', 'white')}
+      context 'when there are two enp pawns' do
+        let(:a4_b_pawn) {described_class.new('a4', 'black')}
+        let(:c4_b_pawn) {described_class.new('c4', 'black')}
+
+        let(:board_2enpp) {instance_double(Board)}
+        before do
+          allow(board_2enpp).to receive(:sq).with('a4').and_return(a4_b_pawn)
+          allow(board_2enpp).to receive(:sq).with('c4').and_return(c4_b_pawn)
+        end
+        it 'returns an array with the enp pawns' do
+          expect(b2_dbl_mv_pawn.mark_enp_pawns('b4', board_2enpp)).to contain_exactly(a4_b_pawn, c4_b_pawn)
+        end
+        it 'changes @enp variable for left enp pawn' do
+          expect{b2_dbl_mv_pawn.mark_enp_pawns('b4', board_2enpp)}.to change{a4_b_pawn.enp}.from(nil).to({move_to: 'b3', take: 'b4'})
+        end
+        it 'changes @enp variable for right enp pawn' do
+          expect{b2_dbl_mv_pawn.mark_enp_pawns('b4', board_2enpp)}.to change{c4_b_pawn.enp}.from(nil).to({move_to: 'b3', take: 'b4'})
+        end
+      end       
+    end
+    context 'when dbl move is in an edge column' do
+      
+    end
+    context 'when there are no enp pawns' do
+      
+    end
+    context 'when there is one enp pawn and one self pawn in enp spot' do
+      
+    end
+    context 'when there is an opponent bishop in enp spot' do
+      
+    end
+  end
 end

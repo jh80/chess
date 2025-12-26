@@ -108,7 +108,7 @@ class Board
     moving_pawn = sq(move_from)
     
     # mark_enp_pawns is responsible to marking pawns, and reporting what pawns were marked
-    enp_pawns_marked = moving_pawn.mark_enp_pawns(move_to)
+    enp_pawns_marked = moving_pawn.mark_enp_pawns(move_to, self)
     opponent = player.opponent
     opponent.enp_pawns = enp_pawns_marked unless enp_pawns_marked.empty?
 
