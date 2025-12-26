@@ -45,8 +45,10 @@ class Pawn < Piece
   def find_enp_pawns(dbl_mv_coords, board)
     west_dbl_sq = board.sq(west(1, dbl_mv_coords))
     east_dbl_sq = board.sq(east(1, dbl_mv_coords))
-    west_enp_pawn_list = my_opponent?(west_dbl_sq) ? [west_dbl_sq] : []
-    east_enp_pawn_list = my_opponent?(east_dbl_sq) ? [east_dbl_sq] : []
+    include_west = west_dbl_sq ? my_opponent?(west_dbl_sq) : false
+    include_east = east_dbl_sq ? my_opponent?(east_dbl_sq) : false
+    west_enp_pawn_list = include_west ? [west_dbl_sq] : []
+    east_enp_pawn_list = include_east ? [east_dbl_sq] : []
     west_enp_pawn_list + east_enp_pawn_list
   end
 

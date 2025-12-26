@@ -232,10 +232,10 @@ describe Pawn do
   end
   describe '#mark_enp_pawns' do
     context 'when dbl move is from black' do
-      subject(:f7_dbl_mv_pawn) {described_class.new('f7', 'black')}
-      let(:board_1enpp) {instance_double(Board)}
-      let(:g5_w_pawn) {described_class.new('g5', 'white')}
-      context 'when there is one enp pawn' do
+      context 'when there is one enp pawn' do      
+        subject(:f7_dbl_mv_pawn) {described_class.new('f7', 'black')}
+        let(:board_1enpp) {instance_double(Board)}
+        let(:g5_w_pawn) {described_class.new('g5', 'white')}
         before do
           allow(board_1enpp).to receive(:sq).with('g5').and_return(g5_w_pawn)
           allow(board_1enpp).to receive(:sq).with('e5').and_return(' ')
@@ -247,7 +247,21 @@ describe Pawn do
           expect{f7_dbl_mv_pawn.mark_enp_pawns('f5', board_1enpp)}.to change{g5_w_pawn.enp}.from(nil).to({move_to: 'f6', take: 'f5'})
         end
       end
-  
+      context 'when dbl move is in an edge column with an enp pawn' do
+        subject(:a7_dbl_mv_pawn) {described_class.new('a7', 'black')}
+        let(:board_1enpp_edge) {instance_double(Board)}
+        let(:b5_w_pawn) {described_class.new('b5', 'white')}
+        before do
+          allow(board_1enpp_edge).to receive(:sq).with('b5').and_return(b5_w_pawn)
+          allow(board_1enpp_edge).to receive(:sq).with(false).and_return(false)
+        end
+        it 'returns an array with the enp pawn' do
+          expect(a7_dbl_mv_pawn.mark_enp_pawns('a5', board_1enpp_edge)).to eql([b5_w_pawn])
+        end
+        it 'changes @enp variable hash' do
+          expect{a7_dbl_mv_pawn.mark_enp_pawns('a5', board_1enpp_edge)}.to change{b5_w_pawn.enp}.from(nil).to({move_to: 'a6', take: 'a5'})
+        end
+      end  
     end
     context 'when dbl move is from white' do
       subject(:b2_dbl_mv_pawn) {described_class.new('b2', 'white')}
@@ -271,9 +285,7 @@ describe Pawn do
         end
       end       
     end
-    context 'when dbl move is in an edge column' do
-      
-    end
+
     context 'when there are no enp pawns' do
       
     end
