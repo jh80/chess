@@ -304,7 +304,7 @@ describe Pawn do
           allow(board_0enpp).to receive(:sq).with('f4').and_return(' ')
         end
         it 'returns and empty array' do
-          expect(e2_dbl_mv_pawn.mark_enp_pawns('e4', board_0enpp)).to eql []
+          expect(e2_dbl_mv_pawn.mark_enp_pawns('e4', board_0enpp)).to eql([])
         end
       end
       context 'when there is one enp pawn and one self pawn in enp spot' do
