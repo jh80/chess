@@ -284,11 +284,19 @@ describe Pawn do
           expect{b2_dbl_mv_pawn.mark_enp_pawns('b4', board_2enpp)}.to change{c4_b_pawn.enp}.from(nil).to({move_to: 'b3', take: 'b4'})
         end
       end       
+      context 'when there are no enp pawns' do
+        subject(:e2_dbl_mv_pawn) {described_class.new('e2', 'white')}
+        let(:board_0enpp) {instance_double(Board)} 
+        before do
+          allow(board_0enpp).to receive(:sq).with('d4').and_return(' ')
+          allow(board_0enpp).to receive(:sq).with('f4').and_return(' ')
+        end
+        it 'returns and empty array' do
+          expect(e2_dbl_mv_pawn.mark_enp_pawns('e4', board_0enpp)).to eql []
+        end
+      end
     end
 
-    context 'when there are no enp pawns' do
-      
-    end
     context 'when there is one enp pawn and one self pawn in enp spot' do
       
     end
