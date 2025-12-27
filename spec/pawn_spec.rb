@@ -307,11 +307,22 @@ describe Pawn do
           expect(e2_dbl_mv_pawn.mark_enp_pawns('e4', board_0enpp)).to eql []
         end
       end
+      context 'when there is one enp pawn and one self pawn in enp spot' do
+        subject(:c2_dbl_mv_pawn) {described_class.new('c2', 'white')}
+        let(:board_enpp_self_op) {instance_double(Board)}
+        let(:b4_w_pawn) {described_class.new('b4', 'white')}
+        let(:d4_b_pawn) {described_class.new('d4', 'black')}
+        before do
+          allow(board_enpp_self_op).to receive(:sq).with('b4').and_return(b4_w_pawn)
+          allow(board_enpp_self_op).to receive(:sq).with('d4').and_return(d4_b_pawn)
+        end
+        it 'returns an array with just the opponent pawn' do
+          expect(c2_dbl_mv_pawn.mark_enp_pawns('c4', board_enpp_self_op)).to eql([d4_b_pawn])
+        end
+        it 'changes the @enp variable for opponent pawn' do
+          expect{c2_dbl_mv_pawn.mark_enp_pawns('c4', board_enpp_self_op)}.to change{d4_b_pawn.enp}.from(nil).to({move_to: 'c3', take: 'c4'})
+        end
+      end      
     end
-
-    context 'when there is one enp pawn and one self pawn in enp spot' do
-    
-    end
-
   end
 end
