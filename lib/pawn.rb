@@ -45,8 +45,8 @@ class Pawn < Piece
   def find_enp_pawns(dbl_mv_coords, board)
     west_dbl_sq = board.sq(west(1, dbl_mv_coords))
     east_dbl_sq = board.sq(east(1, dbl_mv_coords))
-    include_west = west_dbl_sq ? my_opponent?(west_dbl_sq) : false
-    include_east = east_dbl_sq ? my_opponent?(east_dbl_sq) : false
+    include_west = opponent_pawn?(west_dbl_sq)
+    include_east = opponent_pawn?(east_dbl_sq)
     west_enp_pawn_list = include_west ? [west_dbl_sq] : []
     east_enp_pawn_list = include_east ? [east_dbl_sq] : []
     west_enp_pawn_list + east_enp_pawn_list
@@ -55,5 +55,18 @@ class Pawn < Piece
   def have_not_moved?
     return true if location[1] == '2' && color == 'white'
     return true if location[1] == '7' && color == 'black'
+  end
+
+  private
+
+  def pawn?(sq_contents)
+    return true if sq_contents.class == Pawn
+    false
+  end
+
+  def opponent_pawn?(sq_contents)
+    return false unless pawn?(sq_contents)
+    return false unless my_opponent?(sq_contents)
+    true
   end
 end

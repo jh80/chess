@@ -261,7 +261,19 @@ describe Pawn do
         it 'changes @enp variable hash' do
           expect{a7_dbl_mv_pawn.mark_enp_pawns('a5', board_1enpp_edge)}.to change{b5_w_pawn.enp}.from(nil).to({move_to: 'a6', take: 'a5'})
         end
-      end  
+      end
+      context 'when there is an opponent bishop in enp spot' do
+        subject(:g7_dbl_mv_pawn) {described_class.new('g7', 'black')}
+        let(:board_enpp_bish) {instance_double(Board)}
+        let(:f5_w_bishop) {instance_double(Bishop, color: 'white', location: 'f5', class: Bishop)}
+        before do
+          allow(board_enpp_bish).to receive(:sq).with('f5').and_return(f5_w_bishop)
+          allow(board_enpp_bish).to receive(:sq).with('h5').and_return(' ')
+        end
+        it 'returns an empty array' do
+          expect(g7_dbl_mv_pawn.mark_enp_pawns('g5', board_enpp_bish)).to eql([])
+        end
+      end
     end
     context 'when dbl move is from white' do
       subject(:b2_dbl_mv_pawn) {described_class.new('b2', 'white')}
@@ -298,10 +310,8 @@ describe Pawn do
     end
 
     context 'when there is one enp pawn and one self pawn in enp spot' do
-      
+    
     end
-    context 'when there is an opponent bishop in enp spot' do
-      
-    end
+
   end
 end
