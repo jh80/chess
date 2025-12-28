@@ -12,6 +12,8 @@ describe Game do
       allow(Player).to receive(:new).with('White', 'white').and_return(player1)
       allow(Player).to receive(:new).with('Black', 'black').and_return(player2)
       allow(Board).to receive(:new).and_return(board)
+      allow(player1).to receive(:opponent=)
+      allow(player2).to receive(:opponent=)
     end
     context 'when white is in mate after 4 mate checks with "white"' do
       before do
