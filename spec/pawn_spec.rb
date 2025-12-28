@@ -325,4 +325,70 @@ describe Pawn do
       end      
     end
   end
+  describe '#find_move_type' do
+    context 'when move type is standard' do
+      subject(:f5_b_pawn) {described_class.new('f5', 'black')}
+      let(:board_standard) {instance_double(Board)}
+      let(:e4_w_pawn) {described_class.new('e4', 'white')}
+      let(:g4_w_rook) {instance_double(Rook, location: 'g4', color: 'white')}
+      before do
+        allow(board_standard).to receive(:sq).with('e4').and_return(e4_w_pawn)
+        allow(board_standard).to receive(:sq).with('f4').and_return(' ')
+        allow(board_standard).to receive(:sq).with('g4').and_return(g4_w_rook)
+      end
+      context 'when move is one forward' do
+        it 'returns :standard' do
+          move_to = 'f4'
+          expect(f5_b_pawn.find_move_type(move_to, board_standard)).to be :standard
+        end
+      end
+      context 'when move is one diagonal' do
+        it 'returns :standard' do
+          move_to = 'g4'
+          expect(f5_b_pawn.find_move_type(move_to, board_standard)).to be :standard          
+        end
+      end
+    end
+    context 'when move type is dbl' do
+      subject(:a2_w_pawn) {described_class.new('a2', 'white')}
+      let(:board_dbl) {instance_double(Board)}
+      before do
+        allow(board_dbl).to receive(:sq).with('a3').and_return(' ')
+        allow(board_dbl).to receive(:sq).with('a4').and_return(' ')
+        allow(board_dbl).to receive(:sq).with('b3').and_return(' ')
+      end
+      it 'returns :dbl' do
+        move_to = 'a4'
+        expect(a2_w_pawn.find_move_type(move_to, board_dbl)).to be :dbl
+      end  
+    end
+    context 'when move type is enp' do
+      subject(:d4_b_pawn) {described_class.new('d4', 'black')}
+      let(:board_enp) {instance_double(Board)}
+      before do
+        allow(board_enp).to receive(:sq).with('c3').and_return(' ')
+        allow(board_enp).to receive(:sq).with('d3').and_return(' ')
+        allow(board_enp).to receive(:sq).with('e3').and_return(' ')
+        d4_b_pawn.instance_variable_set(:@enp, {move_to: 'e3', take: 'e4'})
+      end
+      it 'returns :enp' do
+        move_to = 'e3'
+        expect(d4_b_pawn.find_move_type(move_to, board_enp)).to be :enp
+      end
+    end
+    context 'when move is not in pawn capabilities' do
+      subject(:g2_w_pawn) {described_class.new('g2', 'white')}
+      let(:board_no_access) {instance_double(Board)}
+      before do
+        allow(board_no_access).to receive(:sq).with('f3').and_return(' ')
+        allow(board_no_access).to receive(:sq).with('g3').and_return(' ')
+        allow(board_no_access).to receive(:sq).with('h3').and_return(' ')
+        allow(board_no_access).to receive(:sq).with('g4').and_return(' ')
+      end
+      it 'returns false' do
+        no_access_move = 'e4'
+        expect(g2_w_pawn.find_move_type(no_access_move, board_no_access)).to be false
+      end
+    end
+  end
 end
