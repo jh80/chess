@@ -504,6 +504,7 @@ describe Board do
           allow(FilteredBoard).to receive(:new).and_return(filtered_board)
           allow(board_available_move).to receive(:in_check?).with(player_av_move.color, filtered_board).and_return(false)
           allow(board_available_move).to receive(:sq).with('b7').and_return(b7_b_pawn)
+          allow(board_available_move).to receive(:sq).with('b5').and_return(' ')
           allow(b7_b_pawn).to receive(:find_move_type).and_return(:dbl)
           allow(b7_b_pawn).to receive(:mark_enp_pawns).with('b5', board_available_move).and_return([])
           allow(player_av_move).to receive(:opponent).and_return(player2_av_move)
@@ -709,6 +710,50 @@ describe Board do
           expect(player1).not_to receive(:enp_pawns=)
           board_exec_dbl.execute_move(move, player2)
         end   
+      end
+    end
+    context 'when move is en passant' do
+      subject(:board_enp) {described_class.new}
+      let(:player2) {instance_double(Player, color: 'black')}
+      let(:e4_b_pawn) {instance_double(Pawn, location: 'e4', color: 'black', enp: {move_to: 'f3', take: 'f4'})}
+      let(:f4_w_pawn) {instance_double(Pawn, location: 'f4', color: 'white')}
+      let(:filtered_board_enp) {instance_double(FilteredBoard)}
+      before do
+        allow(e4_b_pawn).to receive(:find_move_type).and_return(:enp)
+        allow(f4_w_pawn).to receive(:find_moves).and_return(['f5'])
+        allow(f4_w_pawn).to receive(:location=).with(nil)
+        allow(e4_b_pawn).to receive(:location=).with('f3')
+        board_enp.instance_variable_set(:@squares, { 
+          'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => e4_b_pawn, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => f4_w_pawn, '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          })      
+        board_enp.instance_variable_set(:@in_play, {'black' => [e4_b_pawn], 'white' => [f4_w_pawn]})
+      end
+      it 'sends message to change board location of the pawn' do
+        move = ['e4', 'f3']
+        expect(f4_w_pawn).to receive(:location=).with(nil)
+        board_enp.execute_move(move, player2)
+      end
+      it 'takes taken piece off the board' do
+        move = ['e4', 'f3']
+        board_enp.execute_move(move, player2)
+        expect(board_enp.sq('f4')).not_to be f4_w_pawn  
+      end
+      it 'updates the in_play list' do
+        move = ['e4', 'f3']
+        board_enp.execute_move(move, player2)
+        expect(board_enp.in_play['white']).not_to include(f4_w_pawn)        
+      end
+      it 'sends message to update location of moving pawn' do
+        move = ['e4', 'f3']
+        expect(e4_b_pawn).to receive(:location=).with('f3')
+        board_enp.execute_move(move, player2) 
       end
     end
   end

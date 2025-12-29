@@ -101,6 +101,8 @@ class Board
       update_for_move(move_from, move_to)
     when :dbl
       update_for_dbl(move_from, move_to, player)
+    when :enp
+      update_for_enp(move_from, move_to)
     end
   end
   #   This function assumes the move_from space has pawn
@@ -114,6 +116,15 @@ class Board
     opponent.enp_pawns = enp_pawns_marked unless enp_pawns_marked.empty?
 
     update_for_move(move_from, move_to)
+  end
+
+  def update_for_enp(move_from, move_to)
+    moving_piece = sq(move_from)
+    piece_to_take_coords = moving_piece.enp[:take]
+    # update_for_move will untrack piece and change its location var
+    # but it will not change the contents of the board
+    update_for_move(move_from, move_to, piece_to_take_coords)
+    @squares[piece_to_take_coords[0]][piece_to_take_coords[1]] = ' '
   end
   # Tests for mate?
   def king_move?(player_color)
@@ -142,8 +153,8 @@ class Board
     @squares[move_from[0]][move_from[1]] = ' '
   end
 
-  def update_for_move(move_from, move_to)
-    take_piece(move_to) unless self.squares[move_to[0]][move_to[1]] == ' '
+  def update_for_move(move_from, move_to, take_coords = move_to)
+    take_piece(take_coords) unless self.sq(take_coords) == ' '
     update_move_to_sq(move_from, move_to)
     update_move_from_sq(move_from)
     # Update moved piece's location
