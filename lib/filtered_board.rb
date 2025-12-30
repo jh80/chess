@@ -4,7 +4,7 @@ require_relative './board'
 
 class FilteredBoard
   attr_reader :king, :in_play
-  def initialize(board, move_from_coords, move_to_coords)
+  def initialize(board, move_from_coords, move_to_coords, move_type)
     @override_from = move_from_coords
     @override_from_val = ' '
     @override_to = move_to_coords
@@ -12,11 +12,15 @@ class FilteredBoard
     @board = board
     @king = set_king
     @in_play = set_in_play
+    @third_override = :no_third
+    @third_override_val = :no_third_val
+    set_up_for_third_overr(move_type)
   end
 
   def sq(coords)
     return @override_from_val if @override_from == coords
     return @override_to_val if @override_to == coords
+    return @third_override_val if @third_override == coords
     @board.sq(coords)
   end
 
@@ -46,5 +50,24 @@ class FilteredBoard
   private
   def mover_color(mover_coords)
     @board.sq(mover_coords).color
+  end
+
+  def set_up_for_third_overr(move_type)
+    case move_type
+    when :standard
+      return
+    when :enp
+      set_third_overr_enp
+      set_third_overr_val_enp
+    end
+  end
+
+  def set_third_overr_enp
+    moving_pawn = @override_to_val
+    @third_override = moving_pawn.enp[:take]
+  end
+
+  def set_third_overr_val_enp
+    @third_override_val = ' '
   end
 end
