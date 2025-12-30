@@ -40,7 +40,6 @@ class Pawn < Piece
     enp_pawns
   end
 
-  protected
   def enp=(enp_mark_hash)
     @enp = enp_mark_hash
   end

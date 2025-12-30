@@ -45,8 +45,20 @@ class Player
     loop do
       move = board.get_move(self)
       move_result = board.execute_move(move, self)
+      clear_enp_pawns if move_result == 0
       break if move_result == 0
       puts @messages[move_result]
+    end
+  end
+
+  private
+
+  def clear_enp_pawns
+    unless @enp_pawns.empty?
+      @enp_pawns.each do |enpp|
+        enpp.enp = nil
+      end
+      @enp_pawns = []
     end
   end
 end
