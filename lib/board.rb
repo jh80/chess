@@ -126,16 +126,6 @@ class Board
     update_for_move(move_from, move_to, piece_to_take_coords)
     @squares[piece_to_take_coords[0]][piece_to_take_coords[1]] = ' '
   end
-  # Tests for mate?
-  def king_move?(player_color)
-    king = self.king[player_color]
-    moves = king.find_moves(self)
-    moves.each do |move_to|
-      mock_board = FilteredBoard.new(self, king.location, move_to)
-      return true unless in_check?(player_color, mock_board)
-    end
-    false
-  end
   
   # Add to in_play variables
   def track_in_play(piece)
