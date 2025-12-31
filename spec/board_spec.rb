@@ -616,6 +616,7 @@ describe Board do
               'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
             }
           )
+          board_exec_dbl.instance_variable_set( :@in_play, {'black' => f7_b_pawn, 'white' => e5_w_pawn})
           allow(player2).to receive(:opponent).and_return(player1)
           allow(Player).to receive(:new).with('White', 'white').and_return(player1)
           allow(Player).to receive(:new).with('Black', 'black').and_return(player2)

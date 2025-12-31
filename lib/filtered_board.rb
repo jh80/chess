@@ -28,6 +28,8 @@ class FilteredBoard
     case move_type
     when :standard
       set_in_play_standard
+    when :dbl
+      set_in_play_standard
     when :enp
       set_in_play_enp
     end
