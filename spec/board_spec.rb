@@ -616,7 +616,7 @@ describe Board do
               'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
             }
           )
-          board_exec_dbl.instance_variable_set( :@in_play, {'black' => f7_b_pawn, 'white' => e5_w_pawn})
+          board_exec_dbl.instance_variable_set( :@in_play, {'black' => [f7_b_pawn], 'white' => [e5_w_pawn]})
           allow(player2).to receive(:opponent).and_return(player1)
           allow(Player).to receive(:new).with('White', 'white').and_return(player1)
           allow(Player).to receive(:new).with('Black', 'black').and_return(player2)
@@ -624,6 +624,7 @@ describe Board do
           allow(f7_b_pawn).to receive(:location=)
           allow(f7_b_pawn).to receive(:find_move_type).and_return(:dbl)
           allow(f7_b_pawn).to receive(:mark_enp_pawns).and_return([e5_w_pawn])
+          allow(e5_w_pawn).to receive(:find_moves).and_return(['e6', 'e7'])
         end
         it 'sends a message to enp Pawn to update enp instance variable' do
           expect(f7_b_pawn).to receive(:mark_enp_pawns).with(move[1], board_exec_dbl)
