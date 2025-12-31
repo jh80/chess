@@ -48,7 +48,7 @@ class Board
     # Check that this is a move available to this piece
     move_type = sq(move_from).find_move_type(move_to, self)
     return :move_not_accessible_to_piece unless move_type
-    board_with_move = FilteredBoard.new(self, move_from, move_to)
+    board_with_move = FilteredBoard.new(self, move_from, move_to, move_type)
     return :would_put_mover_in_check if in_check?(player.color, board_with_move)
     update_for(move_type, move_from, move_to, player)
 
