@@ -11,7 +11,7 @@ class FilteredBoard
     @override_to_val = board.sq(move_from_coords)
     @board = board
     @king = set_king
-    @in_play = set_in_play
+    @in_play = set_in_play(move_type)
     @third_override = :no_third
     @third_override_val = :no_third_val
     set_up_for_third_overr(move_type)
@@ -24,7 +24,16 @@ class FilteredBoard
     @board.sq(coords)
   end
 
-  def set_in_play
+  def set_in_play(move_type)
+    case move_type
+    when :standard
+      set_in_play_standard
+    when :enp
+      set_in_play_enp
+    end
+  end
+
+  def set_in_play_standard
     taken = @board.sq(@override_to)
     if taken == ' ' 
       @board.in_play
@@ -69,5 +78,20 @@ class FilteredBoard
 
   def set_third_overr_val_enp
     @third_override_val = ' '
+  end
+
+  def set_in_play_enp
+    taken_enp_pawn = find_taken_pawn_enp
+    taken_color = taken_enp_pawn.color
+    other_color = 'black' == taken_color ? 'white' : 'black'
+    in_play_minus_taken = @board.in_play[taken_color] - [taken_enp_pawn]
+    { taken_color => in_play_minus_taken, other_color => @board.in_play[other_color] }
+  end
+  
+  # Assumes use only in enp move types
+  def find_taken_pawn_enp
+    moving_pawn = @override_to_val
+    take_coords = moving_pawn.enp[:take]
+    @board.sq(take_coords)
   end
 end

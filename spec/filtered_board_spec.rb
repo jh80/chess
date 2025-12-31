@@ -156,6 +156,23 @@ describe FilteredBoard do
         end
       end      
     end
+    context 'when an en passant move is entered' do
+      subject(:filtered_board_enp) {described_class.new(board_enp, 'f5', 'g6', :enp)}
+      let(:board_enp) {instance_double(Board, in_play: { 'black' => [g5_b_pawn], 'white' => [f5_w_pawn]}, king: {})}
+      let(:g5_b_pawn) {instance_double(Pawn, color: 'black', location: 'g5')}
+      let(:f5_w_pawn) {instance_double(Pawn, color: 'white', location: 'f5', enp: { move_to: 'g6', take: 'g5'})}
+      before do
+        allow(board_enp).to receive(:sq).with('f5').and_return(f5_w_pawn)
+        allow(board_enp).to receive(:sq).with('g5').and_return(g5_b_pawn)
+      end
+      it 'does not show the taken pawn in the in_play list' do
+        expect(filtered_board_enp.in_play['black']).to be_empty
+      end
+
+      it 'does not effect the in_play list of the mover pawn\'s color' do
+        expect(filtered_board_enp.in_play['white']).to eql([f5_w_pawn])
+      end
+    end
   end
   describe '#king' do
     let(:f6_b_king) {instance_double(King, color: 'black', location: 'f6', class: King)}
