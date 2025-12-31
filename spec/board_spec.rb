@@ -559,7 +559,7 @@ describe Board do
           king: {'white' => mock_king}
           )}
         before do
-          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'g4').and_return(f3g4_mock_board)
+          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'g4', :standard).and_return(f3g4_mock_board)
           allow(f3g4_mock_board).to receive(:sq).with('g4').and_return(f3_w_king)
         end        
         it 'returns :would_put_mover_in_check' do
@@ -573,7 +573,7 @@ describe Board do
           king: {'white' => mock_king}
         )}
         before do
-          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'e3').and_return(f3e3_mock_board)
+          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'f3', 'e3', :standard).and_return(f3e3_mock_board)
           allow(f3e3_mock_board).to receive(:sq).with('e3').and_return(f3_w_king)
         end
         it 'returns 0' do
@@ -587,7 +587,7 @@ describe Board do
           king: {'black' => mock_king}
         )}
         before do
-          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'e6', 'd5').and_return(e6d5_mock_board)
+          allow(FilteredBoard).to receive(:new).with(board_exec_check, 'e6', 'd5', :standard).and_return(e6d5_mock_board)
           allow(e6d5_mock_board).to receive(:sq).with('d5').and_return(e6_b_king)
         end        
         it 'returns :would_put_mover_in_check' do
