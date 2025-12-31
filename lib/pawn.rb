@@ -13,15 +13,7 @@ class Pawn < Piece
   end
 
   def find_moves(board)
-    moves = []
-    forward_sq = up(1)
-    l_diag_coords = left(1, forward_sq)
-    r_diag_coords = right(1, forward_sq)
-    moves << forward_sq if open?(board.sq(forward_sq))
-    moves << l_diag_coords if l_diag_coords && my_opponent?(board.sq(l_diag_coords))
-    moves << r_diag_coords if r_diag_coords && my_opponent?(board.sq(r_diag_coords))
-    moves << up(2) if  have_not_moved? && open?(board.sq(up(2))) && open?(board.sq(forward_sq))
-    moves
+    find_standard_moves(board) + find_dbl_move(board) + find_enp_moves
   end
 
   # Move type will only return a symbol if piece can make that move

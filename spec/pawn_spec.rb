@@ -229,6 +229,19 @@ describe Pawn do
         end
       end
     end
+    context 'when a piece can en passant' do
+      subject(:g3_b_pawn_enp) {described_class.new('g3', 'black')}
+      let(:board_enp) {instance_double(Board)}
+      before do
+        g3_b_pawn_enp.instance_variable_set(:@enp, {move_to: 'f2', take: 'f3'})
+        allow(board_enp).to receive(:sq).with('f2').and_return(' ')
+        allow(board_enp).to receive(:sq).with('g2').and_return(' ')
+        allow(board_enp).to receive(:sq).with('h2').and_return(' ')
+      end
+      it 'includes the en passant move' do
+        expect(g3_b_pawn_enp.find_moves(board_enp)).to include('f2')
+      end
+    end
   end
   describe '#mark_enp_pawns' do
     context 'when dbl move is from black' do
