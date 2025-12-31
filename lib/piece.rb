@@ -16,6 +16,7 @@ class Piece
   def find_move_type(move_to, board)
     moves = find_moves(board)
     return :standard if moves.include?(move_to)
+    false
   end
 
   private  
