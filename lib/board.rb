@@ -86,7 +86,8 @@ class Board
       moves = piece.find_moves(self)
       move_from = piece.location
       moves.each do |move_to|
-        mock_board = FilteredBoard.new(self, move_from, move_to)
+        move_type = piece.find_move_type(move_to, self)
+        mock_board = FilteredBoard.new(self, move_from, move_to, move_type)
         return false unless in_check?(player_color, mock_board)
       end
     end

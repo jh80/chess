@@ -1094,6 +1094,16 @@ describe Board do
         })
 
         board_mate.instance_variable_set(:@king, {'black' => h8_b_king, 'white' => d4_w_king})
+
+        allow(d4_w_king).to receive(:find_move_type).and_return(:standard) 
+        allow(e5_w_bishop).to receive(:find_move_type).and_return(:standard)
+        allow(d5_w_pawn).to receive(:find_move_type).and_return(:standard)
+        allow(h6_w_rook).to receive(:find_move_type).and_return(:standard)
+
+        allow(h8_b_king).to receive(:find_move_type).and_return(:standard) 
+        allow(g8_b_bishop).to receive(:find_move_type).and_return(:standard)
+        allow(e6_b_queen).to receive(:find_move_type).and_return(:standard)
+        allow(f3_b_rook).to receive(:find_move_type).and_return(:standard)
       end
       context 'when calling with "black"' do
         it 'returns true' do
@@ -1134,6 +1144,16 @@ describe Board do
         })
 
         board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
+
+        allow(d4_w_king).to receive(:find_move_type).and_return(:standard) 
+        allow(c4_w_bishop).to receive(:find_move_type).and_return(:standard)
+        allow(d5_w_pawn).to receive(:find_move_type).and_return(:standard)
+        allow(h4_w_rook).to receive(:find_move_type).and_return(:standard)
+
+        allow(e7_b_king).to receive(:find_move_type).and_return(:standard) 
+        allow(a7_b_bishop).to receive(:find_move_type).and_return(:standard)
+        allow(e6_b_queen).to receive(:find_move_type).and_return(:standard)
+        allow(f3_b_rook).to receive(:find_move_type).and_return(:standard)
       end
       context 'when calling with "white"' do
         it 'returns true' do
@@ -1178,6 +1198,10 @@ describe Board do
             })
     
             board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
+            allow(d4_w_king).to receive(:find_move_type).and_return(:standard) 
+            allow(a5_w_bishop).to receive(:find_move_type).and_return(:standard)
+            allow(d5_w_pawn).to receive(:find_move_type).and_return(:standard)
+            allow(h4_w_rook).to receive(:find_move_type).and_return(:standard)
           end
           context 'when calling with "white"' do
             it 'returns false' do
@@ -1215,6 +1239,16 @@ describe Board do
             })
   
             board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
+
+            allow(d4_w_king).to receive(:find_move_type).and_return(:standard) 
+            allow(b4_w_bishop).to receive(:find_move_type).and_return(:standard)
+            allow(d5_w_pawn).to receive(:find_move_type).and_return(:standard)
+            allow(h4_w_rook).to receive(:find_move_type).and_return(:standard)
+
+            allow(e7_b_king).to receive(:find_move_type).and_return(:standard) 
+            allow(a8_b_bishop).to receive(:find_move_type).and_return(:standard)
+            allow(e6_b_queen).to receive(:find_move_type).and_return(:standard)
+            allow(f3_b_rook).to receive(:find_move_type).and_return(:standard)
           end  
           context 'when calling with "black"' do
             it 'returns false' do
@@ -1250,6 +1284,11 @@ describe Board do
             })
   
             board_mate.instance_variable_set(:@king, {'black' => e7_b_king, 'white' => d4_w_king})
+
+            allow(e7_b_king).to receive(:find_move_type).and_return(:standard) 
+            allow(a8_b_bishop).to receive(:find_move_type).and_return(:standard)
+            allow(e6_b_queen).to receive(:find_move_type).and_return(:standard)
+            allow(b3_b_rook).to receive(:find_move_type).and_return(:standard)
           end
           context 'when calling "black"' do
             it 'returns false' do
