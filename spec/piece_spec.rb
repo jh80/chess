@@ -3,6 +3,12 @@
 require_relative '../lib/piece'
 
 describe Piece do
+  describe '#location=' do
+    subject(:piece) {described_class.new('e2', 'black')}
+    it 'changes the has_moved variable to false' do
+      expect{piece.location = 'a5'}.to change{piece.instance_variable_get(:@has_moved)}.from(false).to(true)
+    end
+  end
 
    # PRIVATE METHOD TESTS
   # describe '#up' do

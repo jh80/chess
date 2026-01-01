@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 class Piece
-  attr_reader :icon
-  attr_accessor :location
+  attr_reader :icon, :location
   def initialize (location, color)
     @location = location
     @color = color
     @icon = nil
+    @has_moved = false
   end
 
   def to_s
@@ -17,6 +17,11 @@ class Piece
     moves = find_moves(board)
     return :standard if moves.include?(move_to)
     false
+  end
+
+  def location=(new_coords)
+    @has_moved = true unless @has_moved
+    @location = new_coords
   end
 
   private  
