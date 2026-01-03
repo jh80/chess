@@ -76,4 +76,167 @@ describe King do
       end
     end
   end
+  describe '#find_move_type' do
+    context 'when move is a castling move' do
+      context 'when king is black' do
+        context 'when long castling' do
+          subject(:b_king_castler) {described_class.new('e8', 'black')}
+
+          let(:b_rook_castler) {instance_double(Rook, location: 'a8', color: 'black', has_moved: false)}
+          let(:board_castle_b) {instance_double(Board, king: {'black' => b_king_castler}, in_play: {'white' => []})}
+          let(:board_with_mid_move) {instance_double(FilteredBoard)}
+          before do
+            allow(board_castle_b).to receive(:sq).and_return(' ')
+            allow(board_castle_b).to receive(:sq).with('e8').and_return(b_king_castler)
+            allow(board_castle_b).to receive(:sq).with('a8').and_return(b_rook_castler)
+            allow(board_castle_b).to receive(:in_check?).with('black').and_return(false)
+            allow(FilteredBoard).to receive(:new).and_return(board_with_mid_move)
+            allow(board_castle_b).to receive(:in_check?).with('black', board_with_mid_move).and_return(false)
+          end
+          it 'returns :castle' do
+            move_to = 'c8'
+            expect(b_king_castler.find_move_type(move_to, board_castle_b)).to eql(:castle)
+          end          
+        end
+      end
+      context 'when king is white' do
+        context 'when short castling' do
+          subject(:w_king_castler) {described_class.new('e1', 'white')}
+
+          let(:w_rook_castler) {instance_double(Rook, location: 'h1', color: 'white', has_moved: 'false')}
+          let(:board_castle_w) {instance_double(Board)}
+          before do
+            allow(board_castle_w).to receive(:sq).and_return(' ')
+            allow(board_castle_w).to receive(:sq).with('e1').and_return(w_king_castler)
+            allow(board_castle_w).to receive(:sq).with('h1').and_return(w_rook_castler)
+            allow(board_castle_w).to receive(:in_check?).with('white').and_return(false)
+          end
+          it 'returns :castle' do
+            move_to = 'g1'
+            expect(w_king_castler.find_move_type(move_to, board_castle_w))
+          end          
+        end
+      end
+    end
+    context 'when move could be castle if not for:' do
+      context 'when king is black' do
+        subject(:b_king) {described_class.new('e8', 'black')}
+        let(:board_would_be_castle) {instance_double(Board)}
+        context 'path is not clear' do
+          let(:a8_b_rook) {instance_double(Rook, location: 'a8', color: 'black', has_moved: false)}
+          let(:b8_b_knight) {instance_double(Knight, location: 'b8', color: 'black')}
+          before do
+            allow(board_would_be_castle).to receive(:sq).and_return(' ')
+            allow(board_would_be_castle).to receive(:sq).with('e8').and_return(b_king)
+            allow(board_would_be_castle).to receive(:sq).with('a8').and_return(a8_b_rook)
+            allow(board_would_be_castle).to receive(:sq).with('b8').and_return(b8_b_knight)
+            allow(board_would_be_castle).to receive(:in_check?).with('black').and_return(false)
+          end
+          it 'returns false' do
+            move_to = 'c8'
+            expect(b_king.find_move_type(move_to, board_would_be_castle)).to be false
+          end
+        end
+        context 'king is in check' do
+          let(:h8_b_rook) {instance_double(Rook, location: 'h8', color: 'black', has_moved: false)}
+          let(:e5_w_rook) {instance_double(Rook, location: 'e5', color: 'white')}
+          before do
+            allow(board_would_be_castle).to receive(:sq).and_return(' ')
+            allow(board_would_be_castle).to receive(:sq).with('e8').and_return(b_king)
+            allow(board_would_be_castle).to receive(:sq).with('h8').and_return(h8_b_rook)
+            allow(board_would_be_castle).to receive(:sq).with('e5').and_return(e5_w_rook)
+            allow(board_would_be_castle).to receive(:in_check?).with('black').and_return(true)
+          end
+          it 'returns false' do
+            move_to = 'g8'
+            expect(b_king.find_move_type(move_to, board_would_be_castle)).to be false
+          end        
+        end
+        context 'king has moved' do
+          let(:h8_b_rook) {instance_double(Rook, location: 'h8', color: 'black')}
+          before do
+            b_king.instance_variable_set(:@has_moved, true)
+            allow(board_would_be_castle).to receive(:sq).and_return(' ')
+            allow(board_would_be_castle).to receive(:sq).with('e8').and_return(b_king)
+            allow(board_would_be_castle).to receive(:sq).with('h8').and_return(h8_b_rook)
+            allow(board_would_be_castle).to receive(:in_check?).with('black').and_return(false)            
+          end
+          it 'returns false' do
+            move_to = 'g8'
+            expect(b_king.find_move_type(move_to, board_would_be_castle)).to be false
+          end        
+        end        
+      end
+      context 'when king is white' do 
+        subject(:w_king) {described_class.new('e1', 'white')}
+        let(:board_wbc_w_king) {instance_double(Board, king: {'white' => w_king})}
+        context 'rook has moved' do
+          let(:a1_w_rook) {instance_double(Rook, location: 'a1', color: 'white', has_moved: true)}
+          before do
+            allow(board_wbc_w_king).to receive(:sq).and_return(' ')
+            allow(board_wbc_w_king).to receive(:sq).with('a1').and_return(a1_w_rook)
+            allow(board_wbc_w_king).to receive(:in_check?).with('white').and_return(false)
+          end
+          it 'returns false' do
+            move_to = 'c1'
+            expect(w_king.find_move_type(move_to, board_wbc_w_king)).to be false
+          end        
+        end
+        context 'rook not in place' do
+          before do
+            allow(board_wbc_w_king).to receive(:sq).and_return(' ')
+            allow(board_wbc_w_king).to receive(:in_check?).with('white').and_return(false)
+          end
+          it 'returns false' do
+            move_to = 'c1'
+            expect(w_king.find_move_type(move_to, board_wbc_w_king)).to be false
+          end
+        end
+        context 'king is moving over check' do
+          let(:h1_w_rook) {instance_double(Rook, location: 'h1', color: 'white', has_moved: false)}
+          let(:fb_1_step_right) {instance_double(FilteredBoard)}
+          before do
+            allow(board_wbc_w_king).to receive(:sq).and_return(' ')
+            allow(board_wbc_w_king).to receive(:sq).with('h1').and_return(h1_w_rook)
+            allow(board_wbc_w_king).to receive(:sq).with('e1').and_return(w_king)
+            allow(board_wbc_w_king).to receive(:in_check?).with('white').and_return(false)
+            allow(board_wbc_w_king).to receive(:in_check?).with('white', fb_1_step_right).and_return(true)
+            allow(FilteredBoard).to receive(:new).and_return(fb_1_step_right)
+          end
+          context 'when check is in one step' do
+            it 'returns false' do
+              move_to = 'g1'
+              expect(w_king.find_move_type(move_to, board_wbc_w_king)).to be false
+            end                
+          end
+        end 
+      end
+    end
+    context 'when move is a standard move' do
+      subject(:b_king_standard) {described_class.new('e8', 'black')}
+
+      let(:board_standard) {instance_double(Board, in_play: {'black' => [b_king_standard], 'white' => []})}
+      before do
+        allow(board_standard).to receive(:sq).and_return(' ')
+        allow(board_standard).to receive(:sq).with('e8').and_return(b_king_standard)
+      end
+      it 'returns :standard' do
+        move_to = 'e7'
+        expect(b_king_standard.find_move_type(move_to, board_standard)).to eql(:standard)
+      end
+    end
+    context 'when move is not a move king can make' do
+      subject(:b_king_not_a_move) {described_class.new('e8', 'black')}
+
+      let(:board_not_a_move) {instance_double(Board)}
+      before do
+        allow(board_not_a_move).to receive(:sq).and_return(' ')
+        allow(board_not_a_move).to receive(:sq).with('e8').and_return(b_king_not_a_move)
+      end
+      it 'returns false' do
+        move_to = 'e3'
+        expect(b_king_not_a_move.find_move_type(move_to, board_not_a_move)).to be false
+      end
+    end
+  end
 end
