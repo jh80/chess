@@ -25,7 +25,14 @@ class King < Piece
     return :castle if viable_castle?(move_to, board)
     return false
   end
-  
+
+  # Gets theoretical rook coords for a king that has not moved
+  def get_rook_coords(move_to)
+    col = location > move_to ? 'a' : 'h'
+    row = color == 'black' ? '8' : '1'
+    col+row.to_s
+  end
+
   private
   def find_standard_moves(board)
     directions = [north(1), ne_diag(1), nw_diag(1), east(1), west(1), se_diag(1), sw_diag(1), south(1)]
@@ -67,12 +74,6 @@ class King < Piece
       return false unless open?(sq_contents)
     end
     true
-  end
-
-  def get_rook_coords(move_to)
-    col = location > move_to ? 'a' : 'h'
-    row = color == 'black' ? '8' : '1'
-    col+row.to_s
   end
 
   # Uses if the piece has moved to also mean it is the kings rook

@@ -758,6 +758,175 @@ describe Board do
         board_enp.execute_move(move, player2) 
       end
     end
+    context 'when move is a castle' do
+      subject(:board_exec_castle) {described_class.new}
+      let(:b_king) {instance_double(King, location: 'e8', color: 'black',
+        find_moves: ['d8', 'd7', 'e7', 'f7', 'f8']
+        )}
+      let(:w_king) {instance_double(King, location: 'e1', color: 'white',
+        find_moves: ['d1', 'd2', 'e2', 'f2', 'f1']
+        )}
+      let(:player1) {instance_double(Player, color: 'white')}
+      let(:player2) {instance_double(Player, color: 'black', opponent: player1)}
+      let(:long_b_rook) {instance_double(Rook, location: 'a8', color: 'black', has_moved: false,
+        find_moves: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'b8', 'c8', 'd8']
+        )}
+      let(:short_b_rook) {instance_double(Rook, location: 'h8', color: 'black', has_moved: false,
+        find_moves: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'g8', 'f8']
+        )}
+      let(:long_w_rook) {instance_double(Rook, location: 'a1', color: 'white', has_moved: false,
+        find_moves: ['a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'b1', 'c1', 'd1']
+        )}
+      let(:short_w_rook) {instance_double(Rook, location: 'h1', color: 'white', has_moved: false,
+        find_moves: ['h8', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'g1', 'f1']
+        )}
+
+      let(:filt_board_cast) {instance_double(FilteredBoard, in_play: board_exec_castle.in_play,
+        king: board_exec_castle.king
+        )}
+      before do
+        board_exec_castle.instance_variable_set(:@squares, { 
+          'a' => {'1' => long_w_rook, '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => long_b_rook},
+          'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'e' => {'1' => w_king, '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => b_king},
+          'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+          'h' => {'1' => short_w_rook, '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => short_b_rook},
+        })
+        board_exec_castle.instance_variable_set(:@in_play, {
+          'black' => [long_b_rook, b_king, short_b_rook], 'white' => [long_w_rook, w_king, short_w_rook]
+        })
+        board_exec_castle.instance_variable_set(:@king, {
+          'black' => b_king, 'white' => w_king
+        })
+        player1.instance_variable_set(:@opponent, player2)
+        b_king.instance_variable_set(:@has_moved, false)
+        w_king.instance_variable_set(:@has_moved, false)
+
+        allow(FilteredBoard).to receive(:new).and_return(filt_board_cast)
+        allow(b_king).to receive(:get_rook_coords).with('c8').and_return('a8')
+        allow(b_king).to receive(:get_rook_coords).with('g8').and_return('h8')
+        allow(w_king).to receive(:get_rook_coords).with('c1').and_return('a1')
+        allow(w_king).to receive(:get_rook_coords).with('g1').and_return('h1')
+
+        allow(b_king).to receive(:location=)
+        allow(w_king).to receive(:location=)
+        allow(long_b_rook).to receive(:location=)
+        allow(short_b_rook).to receive(:location=)
+        allow(long_w_rook).to receive(:location=)
+        allow(short_w_rook).to receive(:location=)
+      end
+      context 'when king is black' do
+        context 'when long castling' do
+          let(:move) {['e8', 'c8']}
+          before do
+            allow(b_king).to receive(:find_move_type).with('c8', board_exec_castle).and_return(:castle)
+          end
+          it 'black king receives message to change location with "c8"' do
+            expect(b_king).to receive(:location=).with('c8')
+            board_exec_castle.execute_move(move, player2)
+          end
+          it 'long white rook receives message to change location with "d8"' do
+            expect(long_b_rook).to receive(:location=).with('d8')
+            board_exec_castle.execute_move(move, player2)
+          end
+          it 'changes the contents of the e8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('e8')}.from(b_king).to(' ')
+          end
+          it 'changes the contents of the a8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('a8')}.from(long_b_rook).to(' ')
+          end
+          it 'changes the contents of the c8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('c8')}.from(' ').to(b_king)
+          end
+          it 'changes the contents of the d8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('d8')}.from(' ').to(long_b_rook)
+          end
+        end
+        context 'when short castling' do
+          let(:move) {['e8', 'g8']}
+          before do
+            allow(b_king).to receive(:find_move_type).with('g8', board_exec_castle).and_return(:castle)
+          end
+          it 'black king receives message to change location with "g8"' do
+            expect(b_king).to receive(:location=).with('g8')
+            board_exec_castle.execute_move(move, player2)
+          end
+          it 'short black rook receives message to change location with "f8"' do
+            expect(short_b_rook).to receive(:location=).with('f8')
+            board_exec_castle.execute_move(move, player2)
+          end
+          it 'changes the contents of the e8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('e8')}.from(b_king).to(' ')
+          end
+          it 'changes the contents of the h8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('h8')}.from(short_b_rook).to(' ')
+          end
+          it 'changes the contents of the g8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('g8')}.from(' ').to(b_king)
+          end
+          it 'changes the contents of the f8 square' do
+            expect{board_exec_castle.execute_move(move, player2)}.to change{board_exec_castle.sq('f8')}.from(' ').to(short_b_rook)
+          end          
+        end
+      end
+      context 'when king is white' do
+        context 'when long castling' do
+          let(:move) {['e1', 'c1']}
+          before do
+            allow(w_king).to receive(:find_move_type).with('c1', board_exec_castle).and_return(:castle)
+          end
+          it 'white king receives message to change location with "c8"' do
+            expect(w_king).to receive(:location=).with('c1')
+            board_exec_castle.execute_move(move, player1)
+          end
+          it 'white long rook receives message to change location with "d1"' do
+            expect(long_w_rook).to receive(:location=).with('d1')
+            board_exec_castle.execute_move(move, player1)
+          end
+          it 'changes the contents of the e1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('e1')}.from(w_king).to(' ')
+          end
+          it 'changes the contents of the a1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('a1')}.from(long_w_rook).to(' ')
+          end
+          it 'changes the contents of the c1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('c1')}.from(' ').to(w_king)
+          end
+          it 'changes the contents of the d1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('d1')}.from(' ').to(long_w_rook)
+          end          
+        end
+        context 'when short castling' do
+          let(:move) {['e1', 'g1']}
+          before do
+            allow(w_king).to receive(:find_move_type).with('g1', board_exec_castle).and_return(:castle)
+          end
+          it 'white king receives message to change location with "g1"' do
+            expect(w_king).to receive(:location=).with('g1')
+            board_exec_castle.execute_move(move, player1)
+          end
+          it 'short white rook receives message to change location with "f1"' do
+            expect(short_w_rook).to receive(:location=).with('f1')
+            board_exec_castle.execute_move(move, player1)
+          end
+          it 'changes the contents of the e1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('e1')}.from(w_king).to(' ')
+          end
+          it 'changes the contents of the h1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('h1')}.from(short_w_rook).to(' ')
+          end
+          it 'changes the contents of the g1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('g1')}.from(' ').to(w_king)
+          end
+          it 'changes the contents of the f1 square' do
+            expect{board_exec_castle.execute_move(move, player1)}.to change{board_exec_castle.sq('f1')}.from(' ').to(short_w_rook)
+          end        
+        end
+      end      
+    end
   end
 
   describe '#sq' do

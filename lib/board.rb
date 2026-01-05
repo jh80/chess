@@ -105,6 +105,8 @@ class Board
       update_for_dbl(move_from, move_to, player)
     when :enp
       update_for_enp(move_from, move_to)
+    when :castle
+      update_for_castle(move_from, move_to)
     end
   end
   #   This function assumes the move_from space has pawn
@@ -127,6 +129,20 @@ class Board
     # but it will not change the contents of the board
     update_for_move(move_from, move_to, piece_to_take_coords)
     @squares[piece_to_take_coords[0]][piece_to_take_coords[1]] = ' '
+  end
+
+  def update_for_castle(move_from, move_to)
+    king = sq(move_from)
+    rook_coords = king.get_rook_coords(move_to)
+    rook_move_to = get_rook_move_to(rook_coords)
+    update_for_move(move_from, move_to)
+    update_for_move(rook_coords, rook_move_to)
+  end
+
+  def get_rook_move_to(rook_coords)
+    move_to_row = rook_coords[1]
+    move_to_col = rook_coords[0] == 'a' ? 'd' : 'f'
+    move_to_col + move_to_row
   end
   
   # Add to in_play variables
