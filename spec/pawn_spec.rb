@@ -403,5 +403,41 @@ describe Pawn do
         expect(g2_w_pawn.find_move_type(no_access_move, board_no_access)).to be false
       end
     end
+    context 'when pawn is black' do
+      context 'when move is promotion' do
+        subject(:f2_b_pawn) {described_class.new('f2', 'black')}
+        let(:board_promotion) {instance_double(Board)}
+        before do
+          allow(board_promotion).to receive(:sq).with('e1').and_return(' ')
+          allow(board_promotion).to receive(:sq).with('f1').and_return(' ')
+          allow(board_promotion).to receive(:sq).with('g1').and_return(' ')
+        end
+        it 'returns :promotion' do
+          promotion_move = 'f1'
+          expect(f2_b_pawn.find_move_type(promotion_move, board_promotion)).to eql(:promotion) 
+        end  
+        context 'when move is to promotion line but not available to pawn' do
+          it 'returns false' do
+            not_avail_promotion = 'e1'
+            expect(f2_b_pawn.find_move_type(not_avail_promotion, board_promotion)).to be false
+          end
+        end    
+      end
+    end
+    context 'when pawn is white' do
+      context 'when move is promotion' do
+        subject(:f7_w_pawn) {described_class.new('f7', 'white')}
+        let(:board_promotion) {instance_double(Board)}
+        before do
+          allow(board_promotion).to receive(:sq).with('e8').and_return(' ')
+          allow(board_promotion).to receive(:sq).with('f8').and_return(' ')
+          allow(board_promotion).to receive(:sq).with('g8').and_return(' ')
+        end
+        it 'returns :promotion' do
+          promotion_move = 'f8'
+          expect(f7_w_pawn.find_move_type(promotion_move, board_promotion)).to eql(:promotion) 
+        end
+      end        
+    end
   end
 end

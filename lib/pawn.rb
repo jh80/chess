@@ -19,7 +19,9 @@ class Pawn < Piece
   # Move type will only return a symbol if piece can make that move
   def find_move_type(move_to, board)
     return :dbl if find_dbl_move(board).include?(move_to)
-    return :standard if find_standard_moves(board).include?(move_to)
+    standard_moves = find_standard_moves(board)
+    return :promotion if standard_moves.include?(move_to) && move_to[1] == promotion_row
+    return :standard if standard_moves.include?(move_to)
     return :enp if find_enp_moves.include?(move_to)
     false
   end
@@ -103,5 +105,13 @@ class Pawn < Piece
   def find_enp_moves
     return [] unless enp
     [enp[:move_to]]
+  end
+
+  def promotion_row
+    if color == 'black'
+      return '1'
+    else
+      return '8'
+    end
   end
 end
