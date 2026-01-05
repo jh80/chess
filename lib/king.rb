@@ -12,12 +12,9 @@ class King < Piece
   end
 
   def find_moves(board)
-    directions = [north(1), ne_diag(1), nw_diag(1), east(1), west(1), se_diag(1), sw_diag(1), south(1)]
-    # for each direction, add the resulting move if it is exists/not holding same player's piece
-    directions.reduce([]) do |moves, directional_coords| 
-      moves << directional_coords if available_to_me?(board, directional_coords)
-      moves
-    end
+    standard_moves = find_standard_moves(board)
+    castle_moves = find_castle_moves(board)
+    standard_moves + castle_moves 
   end
 
   def find_move_type(move_to, board)
@@ -56,6 +53,10 @@ class King < Piece
     return true
   end
 
+  def find_castle_moves(board)
+    castle_moves = color == 'black' ? ['c8', 'g8'] : ['c1', 'g1']
+    castle_moves.select { |move_to| viable_castle?(move_to, board) }
+  end 
   # Castling helper functions
   
     # Assumes rook_coords and king_coords are not the same

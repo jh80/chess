@@ -55,6 +55,21 @@ describe King do
           expect(g4_b_king.find_moves(board_moves)).to contain_exactly('h5', 'h4', 'h3', 'g5', 'f5', 'f4')
         end
       end
+      context 'when king can castle' do
+        subject(:e8_b_king) {described_class.new('e8', 'black')}
+        let(:a8_b_rook) {instance_double(Rook, color: 'black', location: 'a8', has_moved: false)}
+        let(:board_with_mid_move) {instance_double(FilteredBoard)}
+        before do
+          allow(board_moves).to receive(:sq).with('e8').and_return(e8_b_king)
+          allow(board_moves).to receive(:sq).with('a8').and_return(a8_b_rook)
+          allow(board_moves).to receive(:in_check?).with('black').and_return(false)
+          allow(FilteredBoard).to receive(:new).and_return(board_with_mid_move)
+          allow(board_moves).to receive(:in_check?).with('black', board_with_mid_move).and_return(false)
+        end
+        it 'returns an array with coords to L, UL, U, UR, R, and long castle' do
+          expect(e8_b_king.find_moves(board_moves)).to contain_exactly('f8', 'f7', 'e7', 'd7', 'd8', 'c8')
+        end
+      end
     end
     context 'when king is white' do
       context 'when UL open, U black, UR black, R open, DR open, D white, DL white, L white' do
@@ -73,6 +88,23 @@ describe King do
 
           expect(g4_w_king.find_moves(board_moves)).to contain_exactly('f3', 'f4', 'f5', 'g3', 'h3')
         end      
+      end
+      context 'when king can castle both ways' do
+        subject(:e1_w_king) {described_class.new('e1', 'white')}
+        let(:h1_w_rook) {instance_double(Rook, color: 'white', location: 'h1', has_moved: false)}
+        let(:a1_w_rook) {instance_double(Rook, color: 'whtie', location: 'a1', has_moved: false)}
+        let(:board_with_mid_move) {instance_double(FilteredBoard)}
+        before do
+          allow(board_moves).to receive(:sq).with('e1').and_return(e1_w_king)
+          allow(board_moves).to receive(:sq).with('h1').and_return(h1_w_rook)
+          allow(board_moves).to receive(:sq).with('a1').and_return(a1_w_rook)
+          allow(board_moves).to receive(:in_check?).with('white').and_return(false)
+          allow(FilteredBoard).to receive(:new).and_return(board_with_mid_move)
+          allow(board_moves).to receive(:in_check?).with('white', board_with_mid_move).and_return(false)
+        end
+        it 'returns an array with coords to L, UL, U, UR, R, and short & long castle' do
+          expect(e1_w_king.find_moves(board_moves)).to contain_exactly('f1', 'f2', 'e2', 'd2', 'd1', 'g1', 'c1')
+        end        
       end
     end
   end
