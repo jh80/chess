@@ -32,6 +32,8 @@ class FilteredBoard
       set_in_play_standard
     when :enp
       set_in_play_enp
+    when :castle
+      set_in_play_standard
     end
   end
 
@@ -70,6 +72,8 @@ class FilteredBoard
     when :enp
       set_third_overr_enp
       set_third_overr_val_enp
+    when :castle
+      return
     end
   end
 
