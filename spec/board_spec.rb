@@ -927,6 +927,64 @@ describe Board do
         end
       end      
     end
+    context 'when move is a promotion' do
+      subject(:board_promotion) {described_class.new}
+      let(:player2) {instance_double(Player, color: 'black')}
+      context 'when pawn is black' do
+        let(:c2_b_promo_pawn) {instance_double(Pawn, location: 'c2', color: 'black')}
+        let(:g8_b_king) {instance_double(King, location: 'g8', color: 'black', class: King)}
+        let(:h3_w_king) {instance_double(King, location: 'h3', color: 'white', class: King, find_moves: ['f2', 'f3', 'f4', 'g2', 'g4', 'h2', 'h3', 'h4'])}
+        let(:b_queen) {instance_double(Queen, location: 'c1', color: 'black')}
+        let(:filtered_promo) {instance_double(FilteredBoard, 
+          in_play: {'white' => [h3_w_king]},
+          king: {'black' => g8_b_king, 'white' => h3_w_king}
+        )}
+        context 'when promoting to queen' do
+          promo_move = ['c2', 'c1']
+          before do 
+            allow(board_promotion).to receive(:gets).and_return('Q')
+            board_promotion.instance_variable_set(:@squares, { 
+              'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'c' => {'1' => ' ', '2' => c2_b_promo_pawn, '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+              'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => g8_b_king},
+              'h' => {'1' => ' ', '2' => ' ', '3' => h3_w_king, '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            })
+            board_promotion.instance_variable_set(:@in_play, {
+              'black' => [c2_b_promo_pawn, g8_b_king], 'white' => [h3_w_king]
+            })
+            board_promotion.instance_variable_set(:@king, {
+              'black' => g8_b_king, 'white' => h3_w_king
+            })
+            allow(Queen).to receive(:new).with('c1', 'black').and_return(b_queen)
+            allow(c2_b_promo_pawn).to receive(:find_move_type).with(promo_move[1], board_promotion).and_return(:promotion)
+            allow(FilteredBoard).to receive(:new).with(board_promotion, promo_move[0], promo_move[1], :promotion).and_return(filtered_promo)
+            allow(b_queen).to receive(:has_moved=).with(true)
+          end
+          it 'adds queen to in_play list and takes out queen' do
+            expect{board_promotion.execute_move(promo_move, player2)}.to change{board_promotion.in_play['black']}.from([c2_b_promo_pawn, g8_b_king]).to([g8_b_king, b_queen])
+          end
+          it 'puts queen in the sq on the board' do
+            expect{board_promotion.execute_move(promo_move, player2)}.to change{board_promotion.sq(promo_move[1])}.from(' ').to(b_queen)
+          end
+          it 'calls for the queen\'s has_moved status to be true' do
+            expect(b_queen).to receive(:has_moved=).with(true)
+            board_promotion.execute_move(promo_move, player2)
+          end
+          it 'takes promoted pawn off of board' do
+            expect{board_promotion.execute_move(promo_move, player2)}.to change{board_promotion.sq(promo_move[0])}.from(c2_b_promo_pawn).to(' ')
+          end
+        end
+      end
+      context 'when pawn is white' do
+        context 'when promoting to rook' do
+          
+        end
+      end
+    end
   end
 
   describe '#sq' do

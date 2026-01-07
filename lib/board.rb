@@ -103,6 +103,8 @@ class Board
       update_for_move(move_from, move_to)
     when :dbl
       update_for_dbl(move_from, move_to, player)
+    when :promotion
+      update_for_promotion(move_from, move_to)
     when :enp
       update_for_enp(move_from, move_to)
     when :castle
@@ -120,6 +122,48 @@ class Board
     opponent.enp_pawns = enp_pawns_marked unless enp_pawns_marked.empty?
 
     update_for_move(move_from, move_to)
+  end
+
+  def update_for_promotion(move_from, move_to)
+    old_pawn = sq(move_from)
+    promo_type = get_promo_type
+    promoted_piece = create_promoted_piece(promo_type, move_to, old_pawn.color)
+    update_move_from_sq(move_from)
+    @squares[move_to[0]][move_to[1]] = promoted_piece
+    in_play[old_pawn.color] << promoted_piece
+    in_play[old_pawn.color] = in_play[old_pawn.color] - [old_pawn]
+  end
+
+  def create_promoted_piece(promo_type, move_to, old_pawn_color)
+    case promo_type
+    when 'Q'
+      promoted_piece = Queen.new(move_to, old_pawn_color)
+    when 'K'
+      promoted_piece = Knight.new(move_to, old_pawn_color)
+    when 'R'
+      promoted_piece = Rook.new(move_to, old_pawn_color)
+    when 'B'
+      promoted_piece = Bishop.new(move_to, old_pawn_color)
+    end
+    promoted_piece.has_moved = true
+    promoted_piece
+  end
+
+  def get_promo_type
+    puts 'Congratulations! You have a pawn to promote! What would you like them promoted to?
+    Type:
+    Q to promote to Queen
+    K to promote to Knight
+    R to promote to Rook
+    B to promote to Bishop'
+    options = ['Q', 'K', 'R', 'B']
+    promote_type = nil
+    loop do
+      promote_type = gets.chomp.upcase.strip
+      break if options.include?(promote_type)
+      puts 'That is not an option. Choose Q , K , R , or B'
+    end
+    promote_type
   end
 
   def update_for_enp(move_from, move_to)

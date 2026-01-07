@@ -2,6 +2,7 @@
 
 class Piece
   attr_reader :icon, :location
+  attr_writer :has_moved
   def initialize (location, color)
     @location = location
     @color = color
