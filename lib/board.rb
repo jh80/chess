@@ -138,7 +138,7 @@ class Board
     old_pawn = sq(move_from)
     promo_type = get_promo_type
     promoted_piece = create_promoted_piece(promo_type, move_to, old_pawn.color)
-    update_move_from_sq(move_from)
+    update_for_move(move_from, move_to)
     @squares[move_to[0]][move_to[1]] = promoted_piece
     in_play[old_pawn.color] << promoted_piece
     in_play[old_pawn.color] = in_play[old_pawn.color] - [old_pawn]
