@@ -30,6 +30,8 @@ class FilteredBoard
       set_in_play_standard
     when :dbl
       set_in_play_standard
+    when :promotion
+      set_in_play_standard
     when :enp
       set_in_play_enp
     when :castle
