@@ -26,7 +26,17 @@ class Board
     'g' => {'1' => track_in_play(Knight.new('g1', 'white')), '2' => track_in_play(Pawn.new('g2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => track_in_play(Pawn.new('g7', 'black')), '8' => track_in_play(Knight.new('g8', 'black'))},
     'h' => {'1' => track_in_play(Rook.new('h1', 'white')), '2' => track_in_play(Pawn.new('h2', 'white')), '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' =>  track_in_play(Pawn.new('h7', 'black')), '8' => track_in_play(Rook.new('h8', 'black'))},
     }
-    @messages = { turn_prompt: ' to move, enter your move:'
+    @messages = { 
+      turn_prompt: ' to move, enter your move:',
+      pawn_promotion: <<~HEREDOC,
+      Congratulations! You have a pawn to promote! What would you like them promoted to?
+      Type:
+      Q to promote to Queen
+      K to promote to Knight
+      R to promote to Rook
+      B to promote to Bishop
+      HEREDOC
+      invalid_promotion: 'That is not an option. Choose Q , K , R , or B'
     }
     @king = {'black' => @squares['e']['8'], 'white' => @squares['e']['1']}
   end
@@ -150,18 +160,13 @@ class Board
   end
 
   def get_promo_type
-    puts 'Congratulations! You have a pawn to promote! What would you like them promoted to?
-    Type:
-    Q to promote to Queen
-    K to promote to Knight
-    R to promote to Rook
-    B to promote to Bishop'
+    puts @messages[:pawn_promotion]
     options = ['Q', 'K', 'R', 'B']
     promote_type = nil
     loop do
       promote_type = gets.chomp.upcase.strip
       break if options.include?(promote_type)
-      puts 'That is not an option. Choose Q , K , R , or B'
+      puts @messages[:invalid_promotion]
     end
     promote_type
   end
