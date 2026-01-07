@@ -224,6 +224,17 @@ describe King do
             expect(w_king.find_move_type(move_to, board_wbc_w_king)).to be false
           end
         end
+        context 'a piece other than rook is in rooks place' do
+          let(:a1_b_pawn) {instance_double(Pawn, location: 'a1', color: 'black')}
+          before do
+            allow(board_wbc_w_king).to receive(:sq).and_return(' ')
+            allow(board_wbc_w_king).to receive(:sq).with('h1').and_return(a1_b_pawn)
+          end
+          it 'returns false' do
+            move_to = 'c1'
+            expect(w_king.find_move_type(move_to, board_wbc_w_king)).to be false
+          end
+        end
         context 'king is moving over check' do
           let(:h1_w_rook) {instance_double(Rook, location: 'h1', color: 'white', has_moved: false)}
           let(:fb_1_step_right) {instance_double(FilteredBoard)}
