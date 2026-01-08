@@ -28,13 +28,12 @@ class Game
     in_mate = catch(:game_over) do 
       loop do
         for player in @players
-          throw(:game_over, player) if @board.mate?(player.color)
           @board.print_board
+          throw(:game_over, player) if @board.mate?(player.color)
           player.take_turn(@board)
         end
       end
     end
-    @board.print_board
     print_end_game_messages(in_mate)
   end
 end
