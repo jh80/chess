@@ -47,8 +47,8 @@ end
 
 def print_end_game_messages(in_mate)
   winner = winner(in_mate)
-  puts "#{in_mate.name} is in checkmate."
-  puts "#{winner.name} has won! and the game is over."
+  puts "The game is over. #{in_mate.name} cannot make any legal moves."
+  puts "If they are in check, then #{winner.name} has won! Otherwise is is a stalemate"
 end
 
 def give_opponents

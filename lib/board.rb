@@ -92,6 +92,8 @@ class Board
     false
   end
 
+  # Used to determine is a player can make any legal moves
+  # A true result can mean checkmate or stalemate
   def mate?(player_color)
     in_play[player_color].each do |piece|
       moves = piece.find_moves(self)

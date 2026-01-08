@@ -1491,6 +1491,38 @@ describe Board do
             end            
           end
         end
+      
+      end
+      context 'when a black is in stalemate (for our purposes a type of mate)' do
+        subject(:board_stalemate) {described_class.new}
+        let(:h8_b_king) {instance_double(King, location: 'h8', color: 'black', class: King, find_moves:['g8', 'g7', 'h7'])}
+        let(:h6_w_king) {instance_double(King, location: 'h6', color: 'white', class: King, find_moves:['g7', 'h7', 'g5', 'h5'])}
+        let(:g6_w_king) {instance_double(King, location: 'g6', color: 'white', find_moves:['g1', 'g2', 'g3', 'g4', 'g5', 'g7', 'g8', 'a6', 'b6', 'c6', 'd6', 'e6', 'f6'])}
+        before do
+          board_stalemate.instance_variable_set(:@squares, {
+            'a' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            'b' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            'c' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            'd' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            'e' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            'f' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => ' ', '7' => ' ', '8' => ' '},
+            'g' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => g6_w_king, '7' => ' ', '8' => ' '},
+            'h' => {'1' => ' ', '2' => ' ', '3' => ' ', '4' => ' ', '5' => ' ', '6' => h6_w_king, '7' => ' ', '8' => h8_b_king},
+          })
+  
+          board_stalemate.instance_variable_set(:@in_play, {
+            'black' => [h8_b_king],
+            'white' => [h6_w_king, g6_w_king]
+          })
+  
+          board_stalemate.instance_variable_set(:@king, {'black' => h8_b_king, 'white' => h6_w_king})
+          allow(h8_b_king).to receive(:find_move_type).and_return(:standard)
+          allow(h6_w_king).to receive(:find_move_type).and_return(:standard) 
+          allow(g6_w_king).to receive(:find_move_type).and_return(:standard) 
+        end
+        it 'returns false' do
+          expect(board_stalemate.mate?('black')).to be true
+        end
       end
       context 'when black is in check but not mate' do
         context 'can get out of check by moving king' do
