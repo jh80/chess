@@ -34,6 +34,7 @@ class Game
         end
       end
     end
+    @board.print_board
     print_end_game_messages(in_mate)
   end
 end
