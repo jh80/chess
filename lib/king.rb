@@ -5,7 +5,6 @@ require_relative './board'
 
 class King < Piece
   attr_reader :icon, :color
-  attr_accessor :location
   def initialize(location, color)
     super(location, color)
     @icon = color == 'black' ? '♚' : '♔'

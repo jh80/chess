@@ -6,7 +6,6 @@ require_relative './board'
 
 class Rook < Piece
   attr_reader :icon, :color, :has_moved
-  attr_accessor :location
   def initialize(location, color)
     super(location, color)
     @icon = color == 'black' ? '♜' : '♖'

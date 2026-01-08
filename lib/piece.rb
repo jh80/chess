@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class Piece
-  attr_reader :icon, :location
-  attr_writer :has_moved
+  attr_reader :icon
+  attr_accessor :location, :has_moved
   def initialize (location, color)
     @location = location
     @color = color

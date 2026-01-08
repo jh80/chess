@@ -5,7 +5,6 @@ require_relative './board'
 
 class Pawn < Piece
   attr_reader :icon, :color, :enp
-  attr_accessor :location
   def initialize(location, color)
     super(location, color)
     @icon = color == 'black' ? '♟' : '♙'
