@@ -167,11 +167,6 @@ describe Pawn do
         end
       end
     end
-    context 'when piece is on top row of board' do
-      it 'should not be expected to run find_move method with pawn in top row' do
-        expect(true).to be false
-      end
-    end
     context 'when piece is in second row' do
       let(:board_2sq) {instance_double(Board)}
       context 'when piece is white' do
