@@ -30,11 +30,7 @@ class Game
     in_checkmate = catch(:checkmate) do
       in_stalemate = catch(:stalemate) do
         loop do
-          for player in @players
-            @board.print_board
-            test_for_game_over(player)
-            player.take_turn(@board)
-          end
+          run_turns(@players)
         end
       end
       in_checkmate = false
@@ -44,6 +40,13 @@ class Game
 end
 
 private 
+def run_turns(players)
+  for player in @players
+    @board.print_board
+    test_for_game_over(player)
+    player.take_turn(@board)
+  end
+end
 
 def test_for_game_over(player)
   if @board.in_check?(player.color)
