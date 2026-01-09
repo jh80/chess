@@ -19,36 +19,55 @@ class Game
       
       Let's play!
       HEREDOC
+      in_check: 'You have been put in check!'
     }
     give_opponents
   end
 
   def play
     puts messages[:introduction]
-    in_mate = catch(:game_over) do 
-      loop do
-        for player in @players
-          @board.print_board
-          throw(:game_over, player) if @board.mate?(player.color)
-          player.take_turn(@board)
+    in_stalemate = false
+    in_checkmate = catch(:checkmate) do
+      in_stalemate = catch(:stalemate) do
+        loop do
+          for player in @players
+            @board.print_board
+            test_for_game_over(player)
+            player.take_turn(@board)
+          end
         end
       end
+      in_checkmate = false
     end
-    print_end_game_messages(in_mate)
+    print_end_game_messages(in_checkmate, in_stalemate)
   end
 end
 
 private 
+
+def test_for_game_over(player)
+  if @board.in_check?(player.color)
+    throw(:checkmate, player) if @board.mate?(player.color)
+    puts @messages[:in_check]
+  else
+    throw(:stalemate, player) if @board.mate?(player.color)
+  end
+end
 
 def winner(player_in_mate)
   return players[1] if player_in_mate == players[0]
   return players[0] if player_in_mate == players[1]
 end
 
-def print_end_game_messages(in_mate)
-  winner = winner(in_mate)
-  puts "The game is over. #{in_mate.name} cannot make any legal moves."
-  puts "If they are in check, then #{winner.name} has won! Otherwise is is a stalemate"
+def print_end_game_messages(in_checkmate, in_stalemate)
+  if in_checkmate
+    winner = winner(in_checkmate)
+    puts "#{in_checkmate.name} is in checkmate."
+    puts "#{winner.name} has won! The game is over"
+  else
+    puts "#{in_stalemate.name} cannot make any legal moves"
+    puts "It is a stalemate, and the game is a draw"
+  end
 end
 
 def give_opponents

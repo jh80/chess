@@ -36,12 +36,10 @@ class Player
       You are not allowed to move into check.
       Try again.
       HEREDOC
-      in_check: 'You have been put in check!'
     }
   end
 
   def take_turn(board)
-    puts @messages[:in_check] if board.in_check?(color)
     loop do
       move = board.get_move(self)
       move_result = board.execute_move(move, self)
