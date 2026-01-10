@@ -7,9 +7,10 @@ require 'yaml'
 
 class Game
   attr_reader :messages, :players
-  def initialize(board = Board.new, players = [Player.new('White', 'white'), Player.new('Black', 'black')])
+  def initialize(board = Board.new, players = [Player.new('White', 'white'), Player.new('Black', 'black')], current_player = players[0])
     @board = board
     @players = players
+    @current_player = current_player
     @messages = { 
       introduction: <<~HEREDOC,
       Time for some chess!
@@ -33,7 +34,8 @@ class Game
       in_checkmate = catch(:checkmate) do
         in_stalemate = catch(:stalemate) do
           loop do
-            run_turns(@players)
+            run_turn
+            next_player
           end
         end
         in_checkmate = false
@@ -52,21 +54,23 @@ class Game
       Board, Symbol, Pawn, Piece, Rook, Knight,
       King, Queen, Bishop, Player
     ])
-    load_data(data[:board], data[:players])
+    load_data(data[:board], data[:players], data[:current_player])
   end
   
-  def self.load_data(board, players)
-    game = new(board, players)
+  def self.load_data(board, players, current_player)
+    game = new(board, players, current_player)
     game
   end
 
   private 
-  def run_turns(players)
-    for player in @players
-      @board.print_board
-      test_for_game_over(player)
-      player.take_turn(@board)
-    end
+  def run_turn
+    @board.print_board
+    test_for_game_over(@current_player)
+    @current_player.take_turn(@board)
+  end
+
+  def next_player
+    @current_player = @current_player == @players[0] ? players[1] : players[0] 
   end
 
   def test_for_game_over(player)
@@ -114,7 +118,8 @@ class Game
     YAML.dump(
       {
         board: @board,
-        players: @players
+        players: @players,
+        current_player: @current_player
       })
   end
 
