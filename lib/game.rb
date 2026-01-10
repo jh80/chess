@@ -46,6 +46,7 @@ class Game
     end
   end
 
+  # To load saved game
   def self.from_yaml_hash(string)
     data = YAML.load(string, aliases: true, permitted_classes: [
       Board, Symbol, Pawn, Piece, Rook, Knight,
@@ -98,6 +99,7 @@ class Game
     @players[1].opponent = @players[0]
   end
 
+  # To save a game
   def make_game_file(file_name)
     Dir.mkdir('saved_games') unless Dir.exist?('saved_games')
 
