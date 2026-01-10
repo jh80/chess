@@ -3,12 +3,13 @@
 require_relative './board'
 require_relative './player'
 require_relative './filtered_board'
+require 'yaml'
 
 class Game
   attr_reader :messages, :players
-  def initialize
-    @board = Board.new()
-    @players = [Player.new('White', 'white'), Player.new('Black', 'black')]
+  def initialize(board = Board.new, players = [Player.new('White', 'white'), Player.new('Black', 'black')])
+    @board = board
+    @players = players
     @messages = { 
       introduction: <<~HEREDOC,
       Time for some chess!
@@ -45,6 +46,18 @@ class Game
     end
   end
 
+  def self.from_yaml_hash(string)
+    data = YAML.load(string, aliases: true, permitted_classes: [
+      Board, Symbol, Pawn, Piece, Rook, Knight,
+      King, Queen, Bishop, Player
+    ])
+    load_data(data[:board], data[:players])
+  end
+  
+  def self.load_data(board, players)
+    game = new(board, players)
+    game
+  end
 
   private 
   def run_turns(players)
