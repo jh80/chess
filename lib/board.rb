@@ -43,7 +43,9 @@ class Board
 
   def get_move(player)
     puts player.name + @messages[:turn_prompt]
-    gets.chomp.split(' ')
+    move = gets.chomp
+    return move if move == 'save'
+    move.split(' ')
   end
 
   def execute_move(move, player)

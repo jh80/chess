@@ -42,6 +42,7 @@ class Player
   def take_turn(board)
     loop do
       move = board.get_move(self)
+      throw(:save, true) if move == 'save'
       move_result = board.execute_move(move, self)
       clear_enp_pawns if move_result == 0
       break if move_result == 0
