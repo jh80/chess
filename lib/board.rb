@@ -10,8 +10,10 @@ require_relative './knight'
 require_relative './pawn'
 require_relative './player'
 require_relative './filtered_board'
+require_relative './checkable'
 
 class Board
+  include Checkable
   attr_reader :squares, :king
   attr_accessor :in_play
   def initialize
@@ -80,18 +82,6 @@ class Board
   def sq(location)
     return false if location == false
     squares[location[0]][location[1]]
-  end
-
-  def in_check?(player_color, mock_board = false)
-    board = mock_board ? mock_board : self
-    opponent_color = 'black' == player_color ? 'white' : 'black'
-    board.in_play[opponent_color].each do |opponent_piece|
-      moves = opponent_piece.find_moves(board)
-      moves.each do |move|
-        return true if move == board.king[player_color].location
-      end
-    end
-    false
   end
 
   # Used to determine is a player can make any legal moves

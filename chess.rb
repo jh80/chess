@@ -17,13 +17,3 @@ end
 
 chess = Chess.new
 chess.start_game
-
-
-def get_game_type
-  loop do
-    puts "Type: new , to start a new game or type: load to load a previously saved game"
-    game_type = gets.chomp
-    return game_type if ['new', 'load'].include?(game_type.downcase.strip)
-    puts "That is not a valid option"
-  end
-end
