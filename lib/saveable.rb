@@ -1,14 +1,6 @@
 require 'yaml'
 
 module Saveable
-  def get_game_type
-    loop do
-      puts "Type: new , to start a new game or type: load to load a previously saved game"
-      game_type = gets.chomp
-      return game_type if ['new', 'load'].include?(game_type.downcase.strip)
-      puts "That is not a valid option"
-    end
-  end
 
   def get_valid_file_name(valid_files_list)
     loop do
