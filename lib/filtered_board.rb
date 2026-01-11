@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 require_relative './board'
+require_relative './checkable'
 
 class FilteredBoard
+  include Checkable
   attr_reader :king, :in_play
   def initialize(board, move_from_coords, move_to_coords, move_type)
     @override_from = move_from_coords
